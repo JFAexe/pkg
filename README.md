@@ -1,0 +1,7 @@
+# pkg - shared go packages
+
+[![License](https://img.shields.io/github/license/JFAexe/pkg?style=for-the-badge&color=%2300ADD8)](LICENSE)
+
+A collection of reusable go packages mostly powered by [Not Invented Here syndrome](https://en.wikipedia.org/wiki/Not_invented_here) and questionable design choices
+
+## Packages
