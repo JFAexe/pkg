@@ -5,3 +5,5 @@
 A collection of reusable go packages mostly powered by [Not Invented Here syndrome](https://en.wikipedia.org/wiki/Not_invented_here) and questionable design choices
 
 ## Packages
+
+- [bytesize](bytesize) - easy byte-size representation
