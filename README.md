@@ -9,3 +9,4 @@ A collection of reusable go packages mostly powered by [Not Invented Here syndro
 - [bytesize](bytesize) - easy byte-size representation
 - [cache](cache) - tiny concurrency-safe single-flight cache
 - [env](env) - extended `env` and `.env` support
+- [mime](mime) - extended `mime` and `mime.types` support
