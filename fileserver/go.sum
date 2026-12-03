@@ -1,0 +1,6 @@
+github.com/JFAexe/pkg/bytesize v0.1.0 h1:17nsl1DFBjQG5NV2mLuWfgcODficxtz9oTrjjjFV2Io=
+github.com/JFAexe/pkg/bytesize v0.1.0/go.mod h1:lSByBjQFRoNiZm/p2XOtcAsoQABmwcPLFKzCPjjQWdU=
+github.com/JFAexe/pkg/template v0.1.0 h1:9fan+pfMNweUsk5te3iP75o35yqWo81bYv9KmVAewFw=
+github.com/JFAexe/pkg/template v0.1.0/go.mod h1:gEnIinOso4s0mnEenAItwmDwEDQ2jzBN8hHbeD4uOVo=
+github.com/bmatcuk/doublestar/v4 v4.10.2 h1:eF7W7HWKg3z9NrWV9pTLnNeoXaqq3Tq9DNKXVMfoCnw=
+github.com/bmatcuk/doublestar/v4 v4.10.2/go.mod h1:xBQ8jztBU6kakFMg+8WGxn0c6z1fTSPVIjEY1Wr7jzc=

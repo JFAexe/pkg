@@ -10,6 +10,7 @@ A collection of reusable go packages mostly powered by [Not Invented Here syndro
 - [cache](cache) - tiny concurrency-safe single-flight cache
 - [convert](convert) - loose type conversion
 - [env](env) - extended `env` and `.env` support
+- [fileserver](fileserver) - tiny http file server
 - [mime](mime) - extended `mime` and `mime.types` support
 - [reflection](reflection) - `reflect` extensions
 - [staticfs](staticfs) - tiny static in-memory filesystem
