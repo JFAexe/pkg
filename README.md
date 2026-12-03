@@ -13,3 +13,4 @@ A collection of reusable go packages mostly powered by [Not Invented Here syndro
 - [mime](mime) - extended `mime` and `mime.types` support
 - [reflection](reflection) - `reflect` extensions
 - [staticfs](staticfs) - tiny static in-memory filesystem
+- [template](template) - generic extended template wrapper
