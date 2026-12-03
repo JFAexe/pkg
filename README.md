@@ -14,3 +14,4 @@ A collection of reusable go packages mostly powered by [Not Invented Here syndro
 - [reflection](reflection) - `reflect` extensions
 - [staticfs](staticfs) - tiny static in-memory filesystem
 - [template](template) - generic extended template wrapper
+- [template/funcs](template/funcs) - extended template functions
