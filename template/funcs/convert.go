@@ -13,16 +13,15 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-// ConvertNamespace returns a function map exposing the "to" namespace.
-//
-// The namespace is called without arguments to access its methods.
+// ConvertNamespace returns a function map exposing the [Convert] namespace
+// as "to".
 func ConvertNamespace() template.FuncMap {
 	return template.FuncMap{
 		"to": Namespace[Convert](),
 	}
 }
 
-// ConvertFunctions returns a function map binding every Convert method
+// ConvertFunctions returns a function map binding every [Convert] method
 // under the "to" prefix.
 func ConvertFunctions() template.FuncMap {
 	var ns Convert
@@ -81,7 +80,7 @@ func (Convert) Bool(value any) bool {
 //
 // Numbers are formatted in their natural representation, booleans become
 // "true" or "false", and nil becomes "". Other types use their default
-// string representation via fmt.Sprint.
+// string representation via [fmt.Sprint].
 //
 // Signatures:
 //
@@ -172,9 +171,9 @@ func (Convert) Float(value any) float64 {
 	return convert.ToFloat64(value)
 }
 
-// Duration converts the piped value to a time.Duration.
+// Duration converts the piped value to a [time.Duration].
 //
-// Strings are parsed using time.ParseDuration (e.g. "1h30m", "500ms"),
+// Strings are parsed using [time.ParseDuration] (e.g. "1h30m", "500ms"),
 // integers are interpreted as nanoseconds, and floats are interpreted
 // as seconds.
 //
@@ -191,7 +190,7 @@ func (Convert) Duration(value any) time.Duration {
 	return convert.ToDuration(value)
 }
 
-// Time converts the piped value to a time.Time.
+// Time converts the piped value to a [time.Time].
 //
 // Strings are parsed using several common layouts (RFC3339, RFC1123,
 // "2006-01-02", "2006-01-02 15:04:05", etc.); integers are interpreted
@@ -225,7 +224,7 @@ func (Convert) UUID(value any) uuid.UUID {
 	return convert.ToUUID(value)
 }
 
-// IP converts the piped value to a netip.Addr.
+// IP converts the piped value to a [netip.Addr].
 //
 // Strings are parsed as IPv4 or IPv6 addresses.
 //
@@ -422,7 +421,7 @@ func (Convert) UUIDs(value any) []uuid.UUID {
 	return convert.ToSlice(value, convert.ToUUID)
 }
 
-// IPs converts the piped value to a list of netip.Addr values.
+// IPs converts the piped value to a list of [netip.Addr] values.
 //
 // Each element of the piped collection is converted using [Convert.IP] semantics.
 //
@@ -474,7 +473,7 @@ func (Convert) Runes(value any) []rune {
 // Bytes converts the piped value to a byte slice.
 //
 // Strings contribute their raw bytes, []byte is cloned, []rune is converted
-// through string, UUID and netip.Addr contribute their raw bytes, numbers and
+// through string, UUID and [netip.Addr] contribute their raw bytes, numbers and
 // booleans are stringified, and any other value is converted with
 // Convert.String before taking its bytes.
 //
@@ -667,7 +666,7 @@ func (Convert) UUIDMap(value any) map[any]uuid.UUID {
 	return convert.ToMap(value, convert.ToAny, convert.ToUUID)
 }
 
-// IPMap converts the piped value to a map with any keys and netip.Addr values.
+// IPMap converts the piped value to a map with any keys and [netip.Addr] values.
 //
 // Each value of the piped map is converted using [Convert.IP] semantics.
 //

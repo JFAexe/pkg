@@ -11,14 +11,15 @@ import (
 
 var regexCache cache.Cache[string, *regexp.Regexp]
 
-// RegexNamespace returns a function map exposing the "regex" namespace.
+// RegexNamespace returns a function map exposing the [Regex] namespace
+// as "regex".
 func RegexNamespace() template.FuncMap {
 	return template.FuncMap{
 		"regex": Namespace[Regex](),
 	}
 }
 
-// RegexFunctions returns a function map binding every Regex method
+// RegexFunctions returns a function map binding every [Regex] method
 // under the "regex" prefix.
 func RegexFunctions() template.FuncMap {
 	var ns Regex

@@ -11,14 +11,15 @@ import (
 
 var _ NamespaceInit[Dotenv] = DotenvInit
 
-// DotenvNamespace returns a function map exposing the "dotenv" namespace.
+// DotenvNamespace returns a function map exposing the [Dotenv] namespace
+// as "dotenv".
 func DotenvNamespace(scope env.Scope) template.FuncMap {
 	return template.FuncMap{
 		"dotenv": NamespaceVariadic(DotenvInit),
 	}
 }
 
-// DotenvFunctions returns a function map binding every Dotenv method
+// DotenvFunctions returns a function map binding every [Dotenv] method
 // under the "dotenv" prefix.
 func DotenvFunctions(scope env.Scope) template.FuncMap {
 	var ns Dotenv

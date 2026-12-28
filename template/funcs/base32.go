@@ -9,14 +9,15 @@ import (
 
 var _ NamespaceInit[Base32] = Base32Init
 
-// Base32Namespace returns a function map exposing the "base32" namespace.
+// Base32Namespace returns a function map exposing the [Base32] namespace
+// as "base32".
 func Base32Namespace() template.FuncMap {
 	return template.FuncMap{
 		"base32": NamespaceVariadic(Base32Init),
 	}
 }
 
-// Base32Functions returns a function map binding every Base32 method
+// Base32Functions returns a function map binding every [Base32] method
 // under the "base32" prefix.
 func Base32Functions() template.FuncMap {
 	var ns Base32

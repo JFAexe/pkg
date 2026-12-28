@@ -33,16 +33,16 @@ type WalkInfo struct {
 	IsDir bool `json:"is_dir" yaml:"is_dir" toml:"is_dir"`
 }
 
-// FilepathNamespace returns a function map exposing the "filepath"
-// namespace.
+// FilepathNamespace returns a function map exposing the [Filepath] namespace
+// as "filepath".
 func FilepathNamespace() template.FuncMap {
 	return template.FuncMap{
 		"filepath": Namespace[Filepath](),
 	}
 }
 
-// FilepathFunctions returns a function map binding every Filepath
-// method under the "filepath" prefix.
+// FilepathFunctions returns a function map binding every [Filepath] method
+// under the "filepath" prefix.
 func FilepathFunctions() template.FuncMap {
 	var ns Filepath
 
@@ -53,7 +53,7 @@ func FilepathFunctions() template.FuncMap {
 // inspection.
 //
 // Path arguments are converted to strings, so any value accepted by
-// convert.ToString can be passed.
+// [convert.ToString] can be passed.
 type Filepath struct{}
 
 // WorkDir returns the absolute path of the current working directory.

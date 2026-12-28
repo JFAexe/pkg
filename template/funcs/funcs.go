@@ -64,9 +64,8 @@ func NamespaceVariadic[T any](fn NamespaceInit[T], base ...T) func(...any) (any,
 }
 
 // NamespaceFunctions returns a function map binding every method of
-// the instance as prefix + method name, e.g. the "to" prefix and the
-// Bool method become "toBool".
-func NamespaceFunctions(prefix string, instance any) template.FuncMap {
+// the instance as prefix + method name.
+func NamespaceFunctions[T any](prefix string, instance ...T) template.FuncMap {
 	var (
 		val = reflection.IndirectValue(instance)
 		typ = val.Type()

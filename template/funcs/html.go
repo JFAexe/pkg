@@ -9,7 +9,8 @@ import (
 
 var _ NamespaceInit[HTML] = HTMLInit
 
-// HTMLNamespace returns a function map exposing the "html" namespace.
+// HTMLNamespace returns a function map exposing the [HTML] namespace
+// as "html".
 func HTMLNamespace() template.FuncMap {
 	return template.FuncMap{
 		"html": NamespaceVariadic(HTMLInit),
@@ -51,7 +52,7 @@ type HTML struct{}
 // < becomes &lt;, > becomes &gt;, & becomes &amp;, etc.
 // The value is converted to a string first using the same rules as [Convert.String].
 //
-// This is equivalent to html.EscapeString from the standard library.
+// This is equivalent to [html.EscapeString] from the standard library.
 //
 // Signatures:
 //
@@ -73,7 +74,7 @@ func (HTML) Escape(value any) string {
 // &lt; becomes <, &gt; becomes >, &amp; becomes &, etc.
 // The value is converted to a string first using the same rules as [Convert.String].
 //
-// This is equivalent to html.UnescapeString from the standard library.
+// This is equivalent to [html.UnescapeString] from the standard library.
 //
 // Signatures:
 //
@@ -91,7 +92,7 @@ func (HTML) Unescape(value any) string {
 // Safe marks the piped value as a safe HTML fragment and returns it
 // unchanged.
 //
-// html/template embeds it into the output verbatim: markup is
+// [html/template] embeds it into the output verbatim: markup is
 // rendered instead of being shown as text. Only use with trusted
 // content.
 //
@@ -110,7 +111,7 @@ func (HTML) Safe(value any) template.HTML {
 // Attribute marks the piped value as a safe HTML attribute value and
 // returns it unchanged.
 //
-// html/template embeds it into attribute context verbatim, e.g.
+// [html/template] embeds it into attribute context verbatim, e.g.
 // "dir=rtl" becomes an attribute of the enclosing tag. Only use with
 // trusted content.
 //
@@ -127,7 +128,7 @@ func (HTML) Attribute(value any) template.HTMLAttr {
 
 // CSS marks the piped value as safe CSS and returns it unchanged.
 //
-// html/template embeds it into style attributes and <style> blocks
+// [html/template] embeds it into style attributes and <style> blocks
 // verbatim, without escaping or sanitization. Only use with trusted
 // content.
 //
@@ -145,7 +146,7 @@ func (HTML) CSS(value any) template.CSS {
 // JS marks the piped value as a safe JavaScript expression and
 // returns it unchanged.
 //
-// html/template embeds it into <script> blocks and event handler
+// [html/template] embeds it into <script> blocks and event handler
 // attributes verbatim. Only use with trusted content.
 //
 // Signatures:
@@ -180,7 +181,7 @@ func (HTML) JSString(value any) template.JSStr {
 
 // URL marks the piped value as a safe URL and returns it unchanged.
 //
-// html/template embeds it into URL attributes (href, src, action)
+// [html/template] embeds it into URL attributes (href, src, action)
 // without scheme filtering, so dangerous schemes like "javascript:"
 // are not replaced with "#ZgotmplZ". Only use with trusted content.
 //

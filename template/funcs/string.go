@@ -18,14 +18,15 @@ var (
 	stringCaser         = cases.Title(language.Und)
 )
 
-// StringNamespace returns a function map exposing the "string" namespace.
+// StringNamespace returns a function map exposing the [String] namespace
+// as "string".
 func StringNamespace() template.FuncMap {
 	return template.FuncMap{
 		"string": Namespace[String](),
 	}
 }
 
-// StringFunctions returns a function map binding every String method
+// StringFunctions returns a function map binding every [String] method
 // under the "string" prefix.
 func StringFunctions() template.FuncMap {
 	var ns String
@@ -36,7 +37,7 @@ func StringFunctions() template.FuncMap {
 // String provides string manipulation functions.
 //
 // All methods accept any type as input and convert it to string
-// using pkg/convert. Rune based functions count runes, not bytes.
+// using the [convert] package. Rune based functions count runes, not bytes.
 type String struct{}
 
 // Quote wraps the piped value in double quotes, escaping the contents

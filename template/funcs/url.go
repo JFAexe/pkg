@@ -49,7 +49,8 @@ func (h HostPort) String() string {
 	return net.JoinHostPort(h.Host, h.Port)
 }
 
-// URLNamespace returns a function map exposing the "url" namespace.
+// URLNamespace returns a function map exposing the [URL] namespace
+// as "url".
 func URLNamespace() template.FuncMap {
 	return template.FuncMap{
 		"url": Namespace[URL](),
@@ -67,7 +68,7 @@ func URLFunctions() template.FuncMap {
 // URL provides functions for parsing, inspecting and building URLs, and for
 // working with host:port pairs.
 //
-// URL methods accept strings and *url.URL values where applicable; host
+// URL methods accept strings and *[url.URL] values where applicable; host
 // helpers also accept *HostPort.
 type URL struct{}
 
@@ -157,7 +158,7 @@ func (URL) EncodePath(value any) string {
 
 // JoinHostPort joins a host and port into a host:port string.
 //
-// With one argument it accepts a *HostPort, a *url.URL, a URL string, a
+// With one argument it accepts a *HostPort, a *[url.URL], a URL string, a
 // complete host:port string, or a bare port. With two arguments the first is
 // the host and the second is the port.
 //
@@ -219,7 +220,7 @@ func (URL) JoinHostPort(args ...any) (string, error) {
 	return net.JoinHostPort(host, port), nil
 }
 
-// SplitHostPort splits a host:port string, URL string, *HostPort or *url.URL
+// SplitHostPort splits a host:port string, URL string, *HostPort or *[url.URL]
 // into its host and port parts.
 //
 // Signatures:
@@ -236,8 +237,8 @@ func (URL) SplitHostPort(value any) (*HostPort, error) {
 
 // Parse parses the piped value as a URL.
 //
-// A *url.URL or url.URL is returned unchanged. Other values are converted to
-// a string and parsed with net/url.
+// A *[url.URL] or [url.URL] is returned unchanged. Other values are converted to
+// a string and parsed with [net/url].
 //
 // Signatures:
 //
@@ -679,7 +680,7 @@ func (ns URL) HasFragment(value any) bool {
 
 // Query returns the parsed query parameters of the piped URL.
 //
-// The result is a url.Values map, so repeated keys have multiple values.
+// The result is a [url.Values] map, so repeated keys have multiple values.
 //
 // Signatures:
 //

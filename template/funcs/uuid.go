@@ -11,7 +11,8 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-// UUIDNamespace returns a function map exposing the "uuid" namespace.
+// UUIDNamespace returns a function map exposing the [UUID] namespace
+// as "uuid".
 func UUIDNamespace() template.FuncMap {
 	return template.FuncMap{
 		"uuid": Namespace[UUID](),
@@ -28,7 +29,7 @@ func UUIDFunctions() template.FuncMap {
 
 // UUID provides functions for working with UUIDs.
 //
-// Arguments are converted with convert.ToUUID: uuid.UUID values,
+// Arguments are converted with [convert.ToUUID]: [uuid.UUID] values,
 // 16-byte sequences and strings are accepted, invalid input yields
 // the nil UUID rather than an error.
 type UUID struct{}
@@ -121,8 +122,8 @@ func (ns UUID) Time(value any) time.Time {
 	return time.Time{}
 }
 
-// IsValid reports whether the piped value is a UUID: a uuid.UUID,
-// a 16-byte sequence, or a string parseable by uuid.Parse.
+// IsValid reports whether the piped value is a UUID: a [uuid.UUID],
+// a 16-byte sequence, or a string parseable by [uuid.Parse].
 //
 // Signatures:
 //

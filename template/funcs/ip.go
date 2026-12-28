@@ -16,14 +16,15 @@ var (
 	ipV4Broadcast = netip.MustParseAddr("255.255.255.255")
 )
 
-// IPNamespace returns a function map exposing the "ip" namespace.
+// IPNamespace returns a function map exposing the [IP] namespace
+// as "ip".
 func IPNamespace() template.FuncMap {
 	return template.FuncMap{
 		"ip": Namespace[IP](),
 	}
 }
 
-// IpFunctions returns a function map binding every [IP] method under
+// IPFunctions returns a function map binding every [IP] method under
 // the "ip" prefix.
 func IpFunctions() template.FuncMap {
 	var ns IP
@@ -33,9 +34,9 @@ func IpFunctions() template.FuncMap {
 
 // IP provides functions for working with IP addresses and prefixes.
 //
-// Addresses and prefixes use netip.Addr and netip.Prefix. Inputs are
-// converted with convert.ToIP and convert.ToIPPrefix: strings, integers,
-// byte slices, errors and fmt.Stringer values are accepted; invalid input
+// Addresses and prefixes use [netip.Addr] and [netip.Prefix]. Inputs are
+// converted with [convert.ToIP] and [convert.ToIPPrefix]: strings, integers,
+// byte slices, errors and [fmt.Stringer] values are accepted; invalid input
 // yields the zero value.
 type IP struct{}
 

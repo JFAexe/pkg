@@ -9,14 +9,15 @@ import (
 
 var _ NamespaceInit[Base64] = Base64Init
 
-// Base64Namespace returns a function map exposing the "base64" namespace.
+// Base64Namespace returns a function map exposing the [Base64] namespace
+// as "base64".
 func Base64Namespace() template.FuncMap {
 	return template.FuncMap{
 		"base64": NamespaceVariadic(Base64Init),
 	}
 }
 
-// Base64Functions returns a function map binding every Base64 method
+// Base64Functions returns a function map binding every [Base64] method
 // under the "base64" prefix.
 func Base64Functions() template.FuncMap {
 	var ns Base64

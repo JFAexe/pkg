@@ -33,15 +33,16 @@ type (
 	VariadicErrorPredicate = func(...any) (bool, error)
 )
 
-// PredicateNamespace returns a function map exposing the "predicate" namespace.
+// PredicateNamespace returns a function map exposing the [Predicate] namespace
+// as "predicate".
 func PredicateNamespace() template.FuncMap {
 	return template.FuncMap{
 		"predicate": Namespace[Predicate](),
 	}
 }
 
-// PredicateFunctions returns a function map binding every Predicate
-// method under the "predicate" prefix.
+// PredicateFunctions returns a function map binding every [Predicate] method
+// under the "predicate" prefix.
 func PredicateFunctions() template.FuncMap {
 	var ns Predicate
 

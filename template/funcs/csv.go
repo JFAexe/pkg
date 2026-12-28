@@ -14,7 +14,7 @@ import (
 
 var _ NamespaceInit[CSV] = CSVInit
 
-// CSVNamespace returns a function map exposing the "csv" namespace.
+// CSVNamespace returns a function map exposing the [CSV] namespace as "csv".
 func CSVNamespace() template.FuncMap {
 	return template.FuncMap{
 		"csv": NamespaceVariadic(CSVInit),

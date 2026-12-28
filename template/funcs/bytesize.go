@@ -10,7 +10,8 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-// BytesizeNamespace returns a function map exposing the "bytesize" namespace.
+// BytesizeNamespace returns a function map exposing the [Bytesize] namespace
+// as "bytesize".
 func BytesizeNamespace() template.FuncMap {
 	return template.FuncMap{
 		"bytesize": Namespace[Bytesize](),
@@ -28,7 +29,7 @@ func BytesizeFunctions() template.FuncMap {
 // Bytesize provides functions for parsing, formatting and converting byte
 // sizes.
 //
-// Values are converted with convert.ToBytesize: strings such as "1 KiB",
+// Values are converted with [convert.ToBytesize]: strings such as "1 KiB",
 // numbers of bytes and other convertible values are accepted. Invalid input
 // becomes zero bytes rather than an error.
 type Bytesize struct{}
@@ -119,7 +120,7 @@ func (Bytesize) IsBinary(value any) bool {
 
 // Into returns the piped byte size as a ratio of the given unit.
 //
-// Both arguments are converted with convert.ToBytesize. A zero unit yields
+// Both arguments are converted with [convert.ToBytesize]. A zero unit yields
 // +Inf for a non-zero size and NaN for zero.
 //
 // Signatures:

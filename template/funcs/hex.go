@@ -9,7 +9,8 @@ import (
 
 var _ NamespaceInit[Hex] = HexInit
 
-// HexNamespace returns a function map exposing the "hex" namespace.
+// HexNamespace returns a function map exposing the [Hex] namespace
+// as "hex".
 func HexNamespace() template.FuncMap {
 	return template.FuncMap{
 		"hex": NamespaceVariadic(HexInit),

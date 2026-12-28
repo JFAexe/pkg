@@ -12,7 +12,8 @@ import (
 
 var _ NamespaceInit[List] = ListInit
 
-// ListNamespace returns a function map exposing the "list" namespace.
+// ListNamespace returns a function map exposing the [List] namespace
+// as "list".
 func ListNamespace() template.FuncMap {
 	return template.FuncMap{
 		"list": NamespaceVariadic(ListInit),

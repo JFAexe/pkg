@@ -11,7 +11,8 @@ import (
 
 var _ NamespaceInit[JSON] = JSONInit
 
-// JSONNamespace returns a function map exposing the "json" namespace.
+// JSONNamespace returns a function map exposing the [JSON] namespace
+// as "json".
 func JSONNamespace() template.FuncMap {
 	return template.FuncMap{
 		"json": NamespaceVariadic(JSONInit),

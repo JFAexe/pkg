@@ -12,7 +12,8 @@ import (
 
 var _ NamespaceInit[YAML] = YAMLInit
 
-// YAMLNamespace returns a function map exposing the "yaml" namespace.
+// YAMLNamespace returns a function map exposing the [YAML] namespace
+// as "yaml".
 func YAMLNamespace() template.FuncMap {
 	return template.FuncMap{
 		"yaml": NamespaceVariadic(YAMLInit),

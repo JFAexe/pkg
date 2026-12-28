@@ -22,14 +22,15 @@ var (
 
 type runeRange struct{ lo, hi rune }
 
-// RuneNamespace returns a function map exposing the "rune" namespace.
+// RuneNamespace returns a function map exposing the [Rune] namespace
+// as "rune".
 func RuneNamespace() template.FuncMap {
 	return template.FuncMap{
 		"rune": Namespace[Rune](),
 	}
 }
 
-// RuneFunctions returns a function map binding every Rune method
+// RuneFunctions returns a function map binding every [Rune] method
 // under the "rune" prefix.
 func RuneFunctions() template.FuncMap {
 	var ns Rune

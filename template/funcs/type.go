@@ -5,7 +5,8 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-// TypeNamespace returns a function map exposing the "value" namespace.
+// TypeNamespace returns a function map exposing the [Type] namespace
+// as "type".
 func TypeNamespace() template.FuncMap {
 	return template.FuncMap{
 		"type": Namespace[Type](),
@@ -13,7 +14,7 @@ func TypeNamespace() template.FuncMap {
 }
 
 // TypeFunctions returns a function map binding every [Type] method under
-// the "value" prefix.
+// the "type" prefix.
 func TypeFunctions() template.FuncMap {
 	var ns Type
 

@@ -20,7 +20,8 @@ var (
 	crc64ISO  = crc64.MakeTable(crc64.ISO)
 )
 
-// HashNamespace returns a function map exposing the "hash" namespace.
+// HashNamespace returns a function map exposing the [Hash] namespace
+// as "hash".
 func HashNamespace() template.FuncMap {
 	return template.FuncMap{
 		"hash": Namespace[Hash](),

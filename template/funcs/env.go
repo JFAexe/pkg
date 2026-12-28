@@ -8,8 +8,8 @@ import (
 
 var _ NamespaceInit[Env] = EnvInit
 
-// EnvNamespace returns a function map exposing the "env" namespace
-// bound to the given scope.
+// EnvNamespace returns a function map exposing the [Env] namespace
+// as "env" bound to the given scope.
 func EnvNamespace(scope env.Scope) template.FuncMap {
 	return template.FuncMap{
 		"env": NamespaceVariadic(EnvInit, Env{

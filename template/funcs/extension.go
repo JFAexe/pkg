@@ -589,7 +589,7 @@ func In(args ...any) bool {
 //
 // Numbers of different types compare numerically. Values of the same type may
 // define their own order with a Compare method. Other values compare by their
-// lowercased formatted representation. A pair of json.Number values is
+// lowercased formatted representation. A pair of [json.Number] values is
 // compared as float64, which may lose precision.
 //
 // Signatures:

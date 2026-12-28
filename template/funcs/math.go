@@ -9,7 +9,8 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-// MathNamespace returns a function map exposing the "math" namespace.
+// MathNamespace returns a function map exposing the [Math] namespace
+// as "math".
 func MathNamespace() template.FuncMap {
 	return template.FuncMap{
 		"math": Namespace[Math](),
@@ -26,7 +27,7 @@ func MathFunctions() template.FuncMap {
 
 // Math provides arithmetic functions.
 //
-// Arguments are converted with convert.ToFloat64, so numbers, strings
+// Arguments are converted with [convert.ToFloat64], so numbers, strings
 // and booleans are accepted. Invalid or missing values fall back to
 // zero, results are always float64.
 type Math struct{}

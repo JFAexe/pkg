@@ -61,7 +61,8 @@ func (z TimeZone) String() string {
 	return s
 }
 
-// TimeNamespace returns a function map exposing the "time" namespace.
+// TimeNamespace returns a function map exposing the [Time] namespace
+// as "time".
 func TimeNamespace() template.FuncMap {
 	return template.FuncMap{
 		"time": Namespace[Time](),
@@ -79,7 +80,7 @@ func TimeFunctions() template.FuncMap {
 // Time provides functions for parsing, formatting and converting
 // times.
 //
-// Arguments are converted with convert.ToTime: times, Unix seconds,
+// Arguments are converted with [convert.ToTime]: times, Unix seconds,
 // integers and strings in common layouts are accepted, invalid input
 // yields the zero time rather than an error.
 //

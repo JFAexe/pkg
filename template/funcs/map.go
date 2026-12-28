@@ -11,7 +11,8 @@ import (
 
 var _ NamespaceInit[Map] = MapInit
 
-// MapNamespace returns a function map exposing the "map" namespace.
+// MapNamespace returns a function map exposing the [Map] namespace
+// as "map".
 func MapNamespace() template.FuncMap {
 	return template.FuncMap{
 		"map": NamespaceVariadic(MapInit),

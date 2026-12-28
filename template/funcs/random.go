@@ -18,7 +18,7 @@ import (
 var (
 	// ErrRandomExhausted is the base error of random generation failures.
 	ErrRandomExhausted = errors.New("random generation failed")
-	// ErrRandomFailed is reported when crypto/rand cannot be read.
+	// ErrRandomFailed is reported when [crypto/rand] cannot be read.
 	ErrRandomFailed = errors.New("failed to read crypto/rand")
 	// ErrUpperNegativeOrZero is reported for a non-positive upper boundary.
 	ErrUpperNegativeOrZero = errors.New("upper boundary must be greater than 0")
@@ -32,14 +32,15 @@ var (
 
 var one = big.NewInt(1)
 
-// RandomNamespace returns a function map exposing the "random" namespace.
+// RandomNamespace returns a function map exposing the [Random] namespace
+// as "random".
 func RandomNamespace() template.FuncMap {
 	return template.FuncMap{
 		"random": Namespace[Random](),
 	}
 }
 
-// RandomFunctions returns a function map binding every Random method
+// RandomFunctions returns a function map binding every [Random] method
 // under the "random" prefix.
 func RandomFunctions() template.FuncMap {
 	var ns Random
@@ -49,7 +50,7 @@ func RandomFunctions() template.FuncMap {
 
 // Random provides cryptographically secure random values.
 //
-// All randomness comes from crypto/rand; the results cannot be seeded
+// All randomness comes from [crypto/rand]; the results cannot be seeded
 // or repeated. Boundaries are half-open unless stated otherwise:
 // the lower bound is included, the upper bound is not.
 type Random struct{}

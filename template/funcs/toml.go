@@ -10,7 +10,8 @@ import (
 
 var _ NamespaceInit[TOML] = TOMLInit
 
-// TOMLNamespace returns a function map exposing the "toml" namespace.
+// TOMLNamespace returns a function map exposing the [TOML] namespace
+// as "toml".
 func TOMLNamespace() template.FuncMap {
 	return template.FuncMap{
 		"toml": NamespaceVariadic(TOMLInit),

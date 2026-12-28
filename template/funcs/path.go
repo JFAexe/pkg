@@ -23,7 +23,8 @@ func (p DirFile) String() string {
 	return p.Dir + p.File
 }
 
-// PathNamespace returns a function map exposing the "path" namespace.
+// PathNamespace returns a function map exposing the [Path] namespace
+// as "path".
 func PathNamespace() template.FuncMap {
 	return template.FuncMap{
 		"path": Namespace[Path](),
@@ -41,7 +42,7 @@ func PathFunctions() template.FuncMap {
 // Path provides functions for manipulating slash-separated paths
 // with the standard path package rules.
 //
-// Arguments are converted with convert.ToString; the functions never
+// Arguments are converted with [convert.ToString]; the functions never
 // touch the filesystem.
 type Path struct{}
 

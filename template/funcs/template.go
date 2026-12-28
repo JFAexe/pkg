@@ -29,7 +29,7 @@ func TemplateFunctions[T template.Renderer](t T) template.FuncMap {
 // Include nesting is limited to 16 levels to prevent infinite recursion.
 //
 // The template must be defined in the same template set;
-// the name is resolved using template.Template.Lookup.
+// the name is resolved using [template.Template.Lookup].
 //
 // Signatures:
 //
