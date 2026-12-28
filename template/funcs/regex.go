@@ -59,7 +59,7 @@ func (Regex) Escape(value any) string {
 //	Regex.Match "^a+$" "aaa" -> true
 //	"b2b" | Regex.Match "[0-9]+" -> true
 func (Regex) Match(regex, value any) (bool, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return false, err
 	}
@@ -79,7 +79,7 @@ func (Regex) Match(regex, value any) (bool, error) {
 //	Regex.Find "[0-9]+" "a1b22" -> 1
 //	"abc" | Regex.Find "[0-9]+" -> ""
 func (Regex) Find(regex, value any) (string, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return "", err
 	}
@@ -101,7 +101,7 @@ func (Regex) Find(regex, value any) (string, error) {
 //	Regex.FindAll "[0-9]+" -1 "a1b22c333" -> [1 22 333]
 //	Regex.FindAll "[0-9]+" 2 "a1b22c333" -> [1 22]
 func (Regex) FindAll(regex, n, value any) ([]string, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return make([]string, 0), err
 	}
@@ -123,7 +123,7 @@ func (Regex) FindAll(regex, n, value any) ([]string, error) {
 //	Regex.Replace "(a)b" "${1}c" "ab ab" -> ac ac
 //	"a1b2" | Regex.Replace "[0-9]" "x" -> axbx
 func (Regex) Replace(regex, replacement, value any) (string, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return "", err
 	}
@@ -145,7 +145,7 @@ func (Regex) Replace(regex, replacement, value any) (string, error) {
 //
 //	Regex.ReplaceLiteral "(a)" "$1x" "aa" -> $1x$1x
 func (Regex) ReplaceLiteral(regex, replacement, value any) (string, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return "", err
 	}
@@ -167,7 +167,7 @@ func (Regex) ReplaceLiteral(regex, replacement, value any) (string, error) {
 //	Regex.Split "," -1 "a,b,c" -> [a b c]
 //	Regex.Split "[0-9]+" -1 "a1b22c" -> [a b c]
 func (Regex) Split(regex, n, value any) ([]string, error) {
-	exp, err := cachedRegex(convert.ToString(regex))
+	exp, err := regexCached(convert.ToString(regex))
 	if err != nil {
 		return make([]string, 0), err
 	}
@@ -187,7 +187,7 @@ func (ns Regex) Is() template.FuncMap {
 	}
 }
 
-func cachedRegex(regex string) (*regexp.Regexp, error) {
+func regexCached(regex string) (*regexp.Regexp, error) {
 	return regexCache.LoadOrCompute(regex, func() (*regexp.Regexp, error) {
 		exp, err := regexp.Compile(regex)
 		if err != nil {

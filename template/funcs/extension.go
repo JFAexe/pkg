@@ -603,7 +603,7 @@ func In(args ...any) bool {
 //	1 | IsEqual "1" -> true
 //	IsEqual "a" "b" -> false
 func IsEqual(other, value any) bool {
-	return compareAny(value, other) == 0
+	return extensionCompareAny(value, other) == 0
 }
 
 // IsNotEqual reports whether the piped value is not equal to the other
@@ -620,7 +620,7 @@ func IsEqual(other, value any) bool {
 //	42 | IsNotEqual 43 -> true
 //	"text" | IsNotEqual "text" -> false
 func IsNotEqual(other, value any) bool {
-	return compareAny(value, other) != 0
+	return extensionCompareAny(value, other) != 0
 }
 
 // IsGreater reports whether the piped value compares greater than the
@@ -636,7 +636,7 @@ func IsNotEqual(other, value any) bool {
 //	"b" | IsGreater "a" -> true
 //	5 | IsGreater 10 -> false
 func IsGreater(other, value any) bool {
-	return compareAny(value, other) > 0
+	return extensionCompareAny(value, other) > 0
 }
 
 // IsGreaterEqual reports whether the piped value is greater than or
@@ -653,7 +653,7 @@ func IsGreater(other, value any) bool {
 //	5 | IsGreaterEqual 5 -> true
 //	4 | IsGreaterEqual 5 -> false
 func IsGreaterEqual(other, value any) bool {
-	return compareAny(value, other) >= 0
+	return extensionCompareAny(value, other) >= 0
 }
 
 // IsLess reports whether the piped value is less than the other value.
@@ -670,7 +670,7 @@ func IsGreaterEqual(other, value any) bool {
 //	"a" | IsLess "b" -> true
 //	10 | IsLess 5 -> false
 func IsLess(other, value any) bool {
-	return compareAny(value, other) < 0
+	return extensionCompareAny(value, other) < 0
 }
 
 // IsLessEqual reports whether the piped value is less than or equal
@@ -687,7 +687,7 @@ func IsLess(other, value any) bool {
 //	5 | IsLessEqual 5 -> true
 //	6 | IsLessEqual 5 -> false
 func IsLessEqual(other, value any) bool {
-	return compareAny(value, other) <= 0
+	return extensionCompareAny(value, other) <= 0
 }
 
 // Is returns the predicate functions for value checks and comparisons.
@@ -711,7 +711,7 @@ func Is() template.FuncMap {
 	}
 }
 
-func compareAny(a, b any) int {
+func extensionCompareAny(a, b any) int {
 	if ja, ok := a.(json.Number); ok {
 		if jb, ok := b.(json.Number); ok {
 			return cmp.Compare(convert.ToFloat64(ja), convert.ToFloat64(jb))

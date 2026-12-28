@@ -159,7 +159,7 @@ func (Bytesize) Unit(args ...any) string {
 
 		if value = convert.ToBytesize(item); value == 0 {
 			if raw, ok := item.(string); ok {
-				if unit := unitFromSuffix(raw); unit != 0 {
+				if unit := bytesizeUnitFromSuffix(raw); unit != 0 {
 					value = unit
 				}
 			}
@@ -314,7 +314,7 @@ func (ns Bytesize) Is() template.FuncMap {
 	}
 }
 
-func unitFromSuffix(value string) bytesize.Bytesize {
+func bytesizeUnitFromSuffix(value string) bytesize.Bytesize {
 	value = strings.TrimSpace(value)
 
 	i := len(value)

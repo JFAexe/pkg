@@ -69,7 +69,7 @@ func Include[T template.Renderer](t T) func(args ...any) (string, error) {
 		depth.Add(1)
 		defer depth.Add(-1)
 
-		return render(template.Wrap(t), name, ctx)
+		return templateRender(template.Wrap(t), name, ctx)
 	}
 }
 
@@ -166,11 +166,11 @@ func Inline[T template.Renderer](t T) func(args ...any) (string, error) {
 			return "", fmt.Errorf("inline: %w", err)
 		}
 
-		return render(clone, name, ctx)
+		return templateRender(clone, name, ctx)
 	}
 }
 
-func render[T template.Renderer](t *template.Template[T], name string, ctx any) (string, error) {
+func templateRender[T template.Renderer](t *template.Template[T], name string, ctx any) (string, error) {
 	if t = t.Lookup(name); t == nil {
 		return "", fmt.Errorf("no template with name %#q found", name)
 	}

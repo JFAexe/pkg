@@ -55,7 +55,7 @@ type Rune struct{}
 //	Rune.RangeSet "a" "e" -> [97 98 99 100 101]
 //	Rune.RangeSet "e" "a" -> [97 98 99 100 101]
 func (Rune) RangeSet(lower, upper any) []rune {
-	return cachedRangeSet(lower, upper)
+	return runeCachedRangeSet(lower, upper)
 }
 
 // RegexSet expands a simple character class pattern into its runes.
@@ -74,10 +74,10 @@ func (Rune) RangeSet(lower, upper any) []rune {
 //	Rune.RegexSet "[a-c]" -> [97 98 99]
 //	Rune.RegexSet "\\p{Han}" -> [19968 19969 ...] (thousands of runes)
 func (Rune) RegexSet(pattern any) ([]rune, error) {
-	return cachedRegexSet(strings.TrimSpace(convert.ToString(pattern)))
+	return runeCachedRegexSet(strings.TrimSpace(convert.ToString(pattern)))
 }
 
-func cachedRangeSet(lower, upper any) []rune {
+func runeCachedRangeSet(lower, upper any) []rune {
 	var (
 		lr  = convert.ToRune(lower)
 		ur  = convert.ToRune(upper)
@@ -87,24 +87,24 @@ func cachedRangeSet(lower, upper any) []rune {
 	)
 
 	set, _ := runeRangeCache.LoadOrCompute(key, func() ([]rune, error) {
-		return expandRange(lo, hi), nil
+		return runeExpandRange(lo, hi), nil
 	})
 
 	return set
 }
 
-func cachedRegexSet(key string) ([]rune, error) {
+func runeCachedRegexSet(key string) ([]rune, error) {
 	key = strings.TrimSpace(key)
 	if key == "" {
 		return nil, fmt.Errorf("failed to compute set: %w", ErrEmptyRegex)
 	}
 
 	return runeRegexCache.LoadOrCompute(key, func() ([]rune, error) {
-		if s := fromUnicode(key); s != nil {
+		if s := runeFromUnicode(key); s != nil {
 			return s, nil
 		}
 
-		set, err := syntaxSet(key)
+		set, err := runeSyntaxSet(key)
 		if err != nil {
 			return nil, fmt.Errorf("failed to compute set: %w", err)
 		}
@@ -113,7 +113,7 @@ func cachedRegexSet(key string) ([]rune, error) {
 	})
 }
 
-func syntaxSet(pattern string) ([]rune, error) {
+func runeSyntaxSet(pattern string) ([]rune, error) {
 	re, err := syntax.Parse(pattern, syntax.Perl)
 	if err != nil {
 		return nil, fmt.Errorf("parse regex %#q: %w", pattern, err)
@@ -130,7 +130,7 @@ func syntaxSet(pattern string) ([]rune, error) {
 		var runes []rune
 
 		for i := 0; i+1 < len(re.Rune); i += 2 {
-			runes = append(runes, expandRange(re.Rune[i], re.Rune[i+1])...)
+			runes = append(runes, runeExpandRange(re.Rune[i], re.Rune[i+1])...)
 		}
 
 		return runes, nil
@@ -141,13 +141,13 @@ func syntaxSet(pattern string) ([]rune, error) {
 
 		return []rune{re.Rune[0]}, nil
 	case syntax.OpAnyChar, syntax.OpAnyCharNotNL:
-		return cachedRangeSet(0, unicode.MaxRune), nil
+		return runeCachedRangeSet(0, unicode.MaxRune), nil
 	default:
 		return nil, fmt.Errorf("pattern %#q is not a simple character set (op: %s)", pattern, re.Op)
 	}
 }
 
-func fromUnicode(pattern string) []rune {
+func runeFromUnicode(pattern string) []rune {
 	switch {
 	case strings.HasPrefix(pattern, `[\p{`) && strings.HasSuffix(pattern, `}]`):
 		pattern = pattern[4 : len(pattern)-2]
@@ -162,21 +162,21 @@ func fromUnicode(pattern string) []rune {
 	}
 
 	if rt, ok := unicode.Scripts[pattern]; ok {
-		return expandTable(rt)
+		return runeExpandTable(rt)
 	}
 
 	if rt, ok := unicode.Categories[pattern]; ok {
-		return expandTable(rt)
+		return runeExpandTable(rt)
 	}
 
 	if rt, ok := unicode.Properties[pattern]; ok {
-		return expandTable(rt)
+		return runeExpandTable(rt)
 	}
 
 	return nil
 }
 
-func expandRange(lo, hi rune) []rune {
+func runeExpandRange(lo, hi rune) []rune {
 	runes := make([]rune, 0, int(hi-lo)/4+16)
 
 	for r := lo; r <= hi; r++ {
@@ -188,7 +188,7 @@ func expandRange(lo, hi rune) []rune {
 	return runes
 }
 
-func expandTable(rt *unicode.RangeTable) []rune {
+func runeExpandTable(rt *unicode.RangeTable) []rune {
 	if rt == nil {
 		return nil
 	}

@@ -776,7 +776,7 @@ func (Convert) Chain(args ...any) (any, error) {
 	links := make([]func(any) any, 0, len(args))
 
 	for i, fn := range args {
-		link, _, err := adapt(fn)
+		link, _, err := convertAdapt(fn)
 		if err != nil {
 			return nil, fmt.Errorf("chain function %d: %w", i, err)
 		}
@@ -802,7 +802,7 @@ func (Convert) Chain(args ...any) (any, error) {
 }
 
 func convertList(l, v any) (any, error) {
-	vf, vt, err := adapt(v)
+	vf, vt, err := convertAdapt(v)
 	if err != nil {
 		return nil, err
 	}
@@ -811,12 +811,12 @@ func convertList(l, v any) (any, error) {
 }
 
 func convertMap(m, k, v any) (any, error) {
-	kf, kt, err := adapt(k)
+	kf, kt, err := convertAdapt(k)
 	if err != nil {
 		return nil, fmt.Errorf("key converter: %w", err)
 	}
 
-	vf, vt, err := adapt(v)
+	vf, vt, err := convertAdapt(v)
 	if err != nil {
 		return nil, fmt.Errorf("value converter: %w", err)
 	}
@@ -829,7 +829,7 @@ var (
 	errorType = reflect.TypeFor[error]()
 )
 
-func adapt(v any) (func(any) any, reflect.Type, error) {
+func convertAdapt(v any) (func(any) any, reflect.Type, error) {
 	fn := reflection.IndirectValue(v)
 
 	if fn.Kind() != reflect.Func || fn.IsNil() {
@@ -860,10 +860,10 @@ func adapt(v any) (func(any) any, reflect.Type, error) {
 		var args []reflect.Value
 
 		if variadic {
-			args = spread(value, param.Elem())
+			args = convertSpread(value, param.Elem())
 		} else {
 			args = []reflect.Value{
-				coerce(reflect.ValueOf(value), param),
+				convertCoerce(reflect.ValueOf(value), param),
 			}
 		}
 
@@ -877,23 +877,23 @@ func adapt(v any) (func(any) any, reflect.Type, error) {
 	}, typ.Out(0), nil
 }
 
-func spread(value any, elem reflect.Type) []reflect.Value {
+func convertSpread(value any, elem reflect.Type) []reflect.Value {
 	v := reflect.ValueOf(value)
 
 	if v.Kind() != reflect.Slice {
-		return []reflect.Value{coerce(v, elem)}
+		return []reflect.Value{convertCoerce(v, elem)}
 	}
 
 	args := make([]reflect.Value, v.Len())
 
 	for i := range args {
-		args[i] = coerce(v.Index(i), elem)
+		args[i] = convertCoerce(v.Index(i), elem)
 	}
 
 	return args
 }
 
-func coerce(v reflect.Value, target reflect.Type) reflect.Value {
+func convertCoerce(v reflect.Value, target reflect.Type) reflect.Value {
 	for v.IsValid() {
 		if v.Type().AssignableTo(target) {
 			return v

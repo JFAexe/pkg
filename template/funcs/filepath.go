@@ -475,7 +475,7 @@ func (Filepath) Walk(args ...any) ([]WalkInfo, error) {
 //	Filepath.Exists "go.mod" -> true
 //	Filepath.Exists "missing.txt" -> false
 func (Filepath) Exists(value any) bool {
-	_, ok := statPath(value)
+	_, ok := filepathStat(value)
 
 	return ok
 }
@@ -491,7 +491,7 @@ func (Filepath) Exists(value any) bool {
 //	Filepath.IsDir "src" -> true
 //	Filepath.IsDir "go.mod" -> false
 func (Filepath) IsDir(value any) bool {
-	info, ok := statPath(value)
+	info, ok := filepathStat(value)
 
 	return ok && info.IsDir()
 }
@@ -507,7 +507,7 @@ func (Filepath) IsDir(value any) bool {
 //	Filepath.IsFile "go.mod" -> true
 //	Filepath.IsFile "src" -> false
 func (Filepath) IsFile(value any) bool {
-	info, ok := statPath(value)
+	info, ok := filepathStat(value)
 
 	return ok && info.Mode().IsRegular()
 }
@@ -552,7 +552,7 @@ func (ns Filepath) Is() template.FuncMap {
 	}
 }
 
-func statPath(value any) (fs.FileInfo, bool) {
+func filepathStat(value any) (fs.FileInfo, bool) {
 	str := convert.ToString(value)
 	if strings.TrimSpace(str) == "" {
 		return nil, false

@@ -264,15 +264,15 @@ func (Random) String(length any, args ...any) (_ string, err error) {
 
 	switch len(args) {
 	case 0:
-		if set, err = cachedRegexSet("[a-zA-Z0-9._-]"); err != nil {
+		if set, err = runeCachedRegexSet("[a-zA-Z0-9._-]"); err != nil {
 			return "", err
 		}
 	case 1:
-		if set, err = cachedRegexSet(convert.ToString(args[0])); err != nil {
+		if set, err = runeCachedRegexSet(convert.ToString(args[0])); err != nil {
 			set = convert.ToRuneSlice(args[0])
 		}
 	default:
-		set = cachedRangeSet(args[0], args[1])
+		set = runeCachedRangeSet(args[0], args[1])
 	}
 
 	return randomString(convert.ToInt64(length), set)
@@ -288,7 +288,7 @@ func (Random) String(length any, args ...any) (_ string, err error) {
 //
 //	Random.ASCII 4 -> a#b2
 func (Random) ASCII(length any) (string, error) {
-	set, err := cachedRegexSet("[[:ascii:]]")
+	set, err := runeCachedRegexSet("[[:ascii:]]")
 	if err != nil {
 		return "", err
 	}
@@ -306,7 +306,7 @@ func (Random) ASCII(length any) (string, error) {
 //
 //	Random.Alpha 4 -> aBcD
 func (Random) Alpha(length any) (string, error) {
-	set, err := cachedRegexSet("[[:alpha:]]")
+	set, err := runeCachedRegexSet("[[:alpha:]]")
 	if err != nil {
 		return "", err
 	}
@@ -324,7 +324,7 @@ func (Random) Alpha(length any) (string, error) {
 //
 //	Random.Numeric 4 -> 0429
 func (Random) Numeric(length any) (string, error) {
-	set, err := cachedRegexSet("[[:digit:]]")
+	set, err := runeCachedRegexSet("[[:digit:]]")
 	if err != nil {
 		return "", err
 	}
@@ -342,7 +342,7 @@ func (Random) Numeric(length any) (string, error) {
 //
 //	Random.AlphaNumeric 4 -> a9b2
 func (Random) AlphaNumeric(length any) (string, error) {
-	set, err := cachedRegexSet("[[:alnum:]]")
+	set, err := runeCachedRegexSet("[[:alnum:]]")
 	if err != nil {
 		return "", err
 	}
@@ -360,7 +360,7 @@ func (Random) AlphaNumeric(length any) (string, error) {
 //
 //	Random.Hex 8 -> 0a4f9d2b
 func (Random) Hex(length any) (string, error) {
-	set, err := cachedRegexSet("[[:xdigit:]]")
+	set, err := runeCachedRegexSet("[[:xdigit:]]")
 	if err != nil {
 		return "", err
 	}
@@ -378,7 +378,7 @@ func (Random) Hex(length any) (string, error) {
 //
 //	Random.Graphic 4 -> a~9B
 func (Random) Graphic(length any) (string, error) {
-	set, err := cachedRegexSet("[[:graph:]]")
+	set, err := runeCachedRegexSet("[[:graph:]]")
 	if err != nil {
 		return "", err
 	}

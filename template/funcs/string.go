@@ -678,7 +678,7 @@ func (String) IndentWith(level, indent, value any) string {
 	builder.Grow(len(str) + len(prefix)*newlines)
 
 	for part := range strings.SplitSeq(str, "\n") {
-		if !isSpace(part) {
+		if !stringIsSpace(part) {
 			builder.WriteString(prefix)
 			builder.WriteString(part)
 		}
@@ -719,7 +719,7 @@ func (f String) Indent(level, value any) string {
 func (f String) IndentWithN(level, indent, value any) string {
 	str := f.IndentWith(level, indent, value)
 
-	if isSpace(str) || strings.HasPrefix(str, "\n") {
+	if stringIsSpace(str) || strings.HasPrefix(str, "\n") {
 		return str
 	}
 
@@ -852,7 +852,7 @@ func (String) TrimTrailingSpace(value any) string {
 	builder.Grow(len(str))
 
 	for part := range strings.SplitSeq(str, "\n") {
-		if !isSpace(part) {
+		if !stringIsSpace(part) {
 			builder.WriteString(strings.TrimRightFunc(part, unicode.IsSpace))
 		}
 
@@ -879,7 +879,7 @@ func (ns String) Is() template.FuncMap {
 	}
 }
 
-func isSpace(value string) bool {
+func stringIsSpace(value string) bool {
 	for _, r := range value {
 		if !unicode.IsSpace(r) {
 			return false

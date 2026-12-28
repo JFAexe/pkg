@@ -78,12 +78,12 @@ type Predicate struct{}
 //
 //	List "ab" "cd" "ae" | List.Filter ( Predicate.And ( Predicate.Bind "a" ( String.Is.Prefix ) ) ( Predicate.Bind "b" ( String.Is.Suffix ) ) ) -> [ab]
 func (Predicate) And(args ...any) (UnaryErrorPredicate, error) {
-	preds, err := unaryPredicates(args)
+	preds, err := predicateUnaryList(args)
 	if err != nil {
 		return nil, err
 	}
 
-	return combinePredicates(preds, true), nil
+	return predicateCombine(preds, true), nil
 }
 
 // Or returns a predicate reporting true when at least one of the
@@ -101,12 +101,12 @@ func (Predicate) And(args ...any) (UnaryErrorPredicate, error) {
 //
 //	List 1 "a" true | List.Filter ( Predicate.Or Type.Is.String Type.Is.Bool ) -> [a true]
 func (Predicate) Or(args ...any) (UnaryErrorPredicate, error) {
-	preds, err := unaryPredicates(args)
+	preds, err := predicateUnaryList(args)
 	if err != nil {
 		return nil, err
 	}
 
-	return combinePredicates(preds, false), nil
+	return predicateCombine(preds, false), nil
 }
 
 // Not returns a predicate reporting the negated result of the given
@@ -121,7 +121,7 @@ func (Predicate) Or(args ...any) (UnaryErrorPredicate, error) {
 //
 //	List 5 50 | List.Filter ( Predicate.Not ( Predicate.Bind 1 10 ( Math.Is.Between ) ) ) -> [50]
 func (Predicate) Not(pred any) (UnaryErrorPredicate, error) {
-	p, ok := unaryPredicate(pred)
+	p, ok := predicateUnary(pred)
 	if !ok {
 		return nil, fmt.Errorf("unsupported predicate type %T", pred)
 	}
@@ -163,7 +163,7 @@ func (Predicate) Bind(args ...any) (UnaryErrorPredicate, error) {
 		return nil, fmt.Errorf("%w: expected ...args, predicate", ErrValueRequired)
 	}
 
-	return bindPredicate(append(args[len(args)-1:], args[:len(args)-1]...))
+	return predicateBind(append(args[len(args)-1:], args[:len(args)-1]...))
 }
 
 // View returns a predicate applying the given unary predicate
@@ -192,7 +192,7 @@ func (Predicate) View(args ...any) (UnaryErrorPredicate, error) {
 		return nil, fmt.Errorf("%w: expected a non-empty path", ErrValueRequired)
 	}
 
-	pred, ok := unaryPredicate(last)
+	pred, ok := predicateUnary(last)
 	if !ok {
 		return nil, fmt.Errorf("unsupported predicate type %T", last)
 	}
@@ -207,7 +207,7 @@ func (Predicate) View(args ...any) (UnaryErrorPredicate, error) {
 	}, nil
 }
 
-func combinePredicates(preds []UnaryErrorPredicate, identity bool) UnaryErrorPredicate {
+func predicateCombine(preds []UnaryErrorPredicate, identity bool) UnaryErrorPredicate {
 	return func(v any) (bool, error) {
 		for _, pred := range preds {
 			ok, err := pred(v)
@@ -224,7 +224,7 @@ func combinePredicates(preds []UnaryErrorPredicate, identity bool) UnaryErrorPre
 	}
 }
 
-func popPredicate(args []any) ([]any, UnaryErrorPredicate, error) {
+func predicatePop(args []any) ([]any, UnaryErrorPredicate, error) {
 	if len(args) == 0 {
 		return nil, nil, fmt.Errorf("%w: expected predicate, collection", ErrValueRequired)
 	}
@@ -247,7 +247,7 @@ func popPredicate(args []any) ([]any, UnaryErrorPredicate, error) {
 		split = arity + 1
 	}
 
-	fn, err := bindPredicate(args[:split])
+	fn, err := predicateBind(args[:split])
 	if err != nil {
 		return nil, nil, err
 	}
@@ -255,7 +255,7 @@ func popPredicate(args []any) ([]any, UnaryErrorPredicate, error) {
 	return listArgSlice(args[split:]), fn, nil
 }
 
-func bindPredicate(args []any) (UnaryErrorPredicate, error) {
+func predicateBind(args []any) (UnaryErrorPredicate, error) {
 	if len(args) == 0 {
 		return func(v any) (bool, error) { return convert.ToBool(v), nil }, nil
 	}
@@ -274,7 +274,7 @@ func bindPredicate(args []any) (UnaryErrorPredicate, error) {
 
 	switch len(fixed) {
 	case 0:
-		if p, ok := unaryPredicate(pred); ok {
+		if p, ok := predicateUnary(pred); ok {
 			return p, nil
 		}
 
@@ -298,7 +298,7 @@ func bindPredicate(args []any) (UnaryErrorPredicate, error) {
 	return nil, fmt.Errorf("unsupported predicate type %T", pred)
 }
 
-func unaryPredicate(pred any) (UnaryErrorPredicate, bool) {
+func predicateUnary(pred any) (UnaryErrorPredicate, bool) {
 	switch p := pred.(type) {
 	case UnaryErrorPredicate:
 		return p, true
@@ -309,11 +309,11 @@ func unaryPredicate(pred any) (UnaryErrorPredicate, bool) {
 	return nil, false
 }
 
-func unaryPredicates(args []any) ([]UnaryErrorPredicate, error) {
+func predicateUnaryList(args []any) ([]UnaryErrorPredicate, error) {
 	preds := make([]UnaryErrorPredicate, 0, len(args))
 
 	for _, pred := range args {
-		p, ok := unaryPredicate(pred)
+		p, ok := predicateUnary(pred)
 		if !ok {
 			return nil, fmt.Errorf("unsupported predicate type %T", pred)
 		}

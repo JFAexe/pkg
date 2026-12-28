@@ -246,7 +246,7 @@ func (List) Tail(items ...any) []any {
 //	List "ab" "cd" | List.Any ( Predicate.Bind "b" String.Is.Contains ) -> true
 //	List 0 "" "x" | List.Any -> true
 func (List) Any(args ...any) (bool, error) {
-	items, pred, err := popPredicate(args)
+	items, pred, err := predicatePop(args)
 	if err != nil {
 		return false, err
 	}
@@ -278,7 +278,7 @@ func (List) Any(args ...any) (bool, error) {
 //	List 5 8 | List.All Math.Is.Between 1 10 -> true
 //	List 0 "" "x" | List.All -> false
 func (List) All(args ...any) (bool, error) {
-	items, pred, err := popPredicate(args)
+	items, pred, err := predicatePop(args)
 	if err != nil {
 		return false, err
 	}
@@ -341,7 +341,7 @@ func (f List) None(args ...any) (bool, error) {
 //	List "cat" "dog" | List.Filter String.Is.Contains "a" -> [cat]
 //	List 0 "" "x" | List.Filter -> [x]
 func (List) Filter(args ...any) ([]any, error) {
-	items, pred, err := popPredicate(args)
+	items, pred, err := predicatePop(args)
 	if err != nil {
 		return nil, err
 	}
@@ -489,7 +489,7 @@ func (List) Sort(items ...any) []any {
 	out := listArgSlice(items)
 
 	if len(out) > 1 {
-		slices.SortStableFunc(out, compareAny)
+		slices.SortStableFunc(out, extensionCompareAny)
 	}
 
 	return out
@@ -543,7 +543,7 @@ func (List) SortBy(args ...any) []any {
 		pairs[i] = kv{k, v}
 	}
 
-	slices.SortStableFunc(pairs, func(a, b kv) int { return compareAny(a.key, b.key) })
+	slices.SortStableFunc(pairs, func(a, b kv) int { return extensionCompareAny(a.key, b.key) })
 
 	for i, p := range pairs {
 		out[i] = p.val

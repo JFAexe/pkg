@@ -136,7 +136,7 @@ func (Time) Parse(layout, value any) (time.Time, error) {
 //
 //	Time.In "Europe/Moscow" ( Time.Parse "date" "2025-06-01" ) -> 2025-06-01 03:00:00 +0300 MSK
 func (Time) In(zone, value any) (time.Time, error) {
-	loc, err := cachedLocation(zone)
+	loc, err := timeCachedLocation(zone)
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -161,7 +161,7 @@ func (Time) ParseIn(layout, zone, value any) (time.Time, error) {
 		layout = l
 	}
 
-	loc, err := cachedLocation(zone)
+	loc, err := timeCachedLocation(zone)
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -513,7 +513,7 @@ func (ns Time) Is() template.FuncMap {
 	}
 }
 
-func cachedLocation(zone any) (*time.Location, error) {
+func timeCachedLocation(zone any) (*time.Location, error) {
 	if z, ok := zone.(*TimeZone); ok && z != nil {
 		return locationCache.LoadOrCompute(z.String(), func() (*time.Location, error) {
 			return time.FixedZone(z.Name, z.Offset), nil

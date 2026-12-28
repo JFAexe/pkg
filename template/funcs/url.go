@@ -182,7 +182,7 @@ func (URL) JoinHostPort(args ...any) (string, error) {
 	case 0:
 		return "", fmt.Errorf("%w: expected host+port, or port, or host, port", ErrValueRequired)
 	case 1:
-		if h, err := hostPortFromValue(args[0]); err == nil {
+		if h, err := urlHostPortFromValue(args[0]); err == nil {
 			host, port = h.Host, h.Port
 		} else {
 			s := convert.ToString(args[0])
@@ -192,7 +192,7 @@ func (URL) JoinHostPort(args ...any) (string, error) {
 			}
 
 			if strings.Contains(s, "://") {
-				h, err := hostPortFromValue(s)
+				h, err := urlHostPortFromValue(s)
 				if err != nil {
 					return "", err
 				}
@@ -230,7 +230,7 @@ func (URL) JoinHostPort(args ...any) (string, error) {
 //	URL.SplitHostPort "example.com:443" | Index "host" -> example.com
 //	URL.SplitHostPort "https://example.com:443/a" | Index "port" -> 443
 func (URL) SplitHostPort(value any) (*HostPort, error) {
-	return hostPortFromValue(value)
+	return urlHostPortFromValue(value)
 }
 
 // Parse parses the piped value as a URL.
@@ -387,7 +387,7 @@ func (ns URL) Host(value any) (string, error) {
 //	URL.Hostname "https://example.com:8443/a" -> example.com
 //	URL.Hostname "example.com:8443" -> example.com
 func (ns URL) Hostname(value any) (string, error) {
-	host, err := hostPortFromValue(value)
+	host, err := urlHostPortFromValue(value)
 	if err != nil {
 		return "", err
 	}
@@ -408,7 +408,7 @@ func (ns URL) Hostname(value any) (string, error) {
 //	URL.Port "example.com:8443" -> 8443
 //	URL.Port "https://example.com/a" -> ""
 func (ns URL) Port(value any) (string, error) {
-	host, err := hostPortFromValue(value)
+	host, err := urlHostPortFromValue(value)
 	if err != nil {
 		return "", err
 	}
@@ -776,7 +776,7 @@ func (ns URL) SetParam(key, value, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 
 	values := u.Query()
 	values.Set(convert.ToString(key), convert.ToString(value))
@@ -804,7 +804,7 @@ func (ns URL) AddParam(key, value, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 
 	values := u.Query()
 	values.Add(convert.ToString(key), convert.ToString(value))
@@ -832,7 +832,7 @@ func (ns URL) RemoveParam(key, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 
 	values := u.Query()
 	values.Del(convert.ToString(key))
@@ -911,7 +911,7 @@ func (ns URL) SetScheme(scheme, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 	u.Scheme = convert.ToString(scheme)
 
 	return u.String(), nil
@@ -933,7 +933,7 @@ func (ns URL) SetHost(host, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 	u.Host = convert.ToString(host)
 
 	return u.String(), nil
@@ -955,7 +955,7 @@ func (ns URL) SetPath(path, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 	u.Path = convert.ToString(path)
 
 	return u.String(), nil
@@ -977,7 +977,7 @@ func (ns URL) SetFragment(fragment, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 	u.Fragment = convert.ToString(fragment)
 
 	return u.String(), nil
@@ -999,7 +999,7 @@ func (ns URL) SetRawQuery(query, raw any) (string, error) {
 		return "", err
 	}
 
-	u = cloneURL(u)
+	u = urlClone(u)
 	u.RawQuery = convert.ToString(query)
 
 	return u.String(), nil
@@ -1023,7 +1023,7 @@ func (ns URL) Is() template.FuncMap {
 	}
 }
 
-func cloneURL(u *url.URL) *url.URL {
+func urlClone(u *url.URL) *url.URL {
 	if u == nil {
 		return new(url.URL)
 	}
@@ -1038,7 +1038,7 @@ func cloneURL(u *url.URL) *url.URL {
 	return &clone
 }
 
-func hostPortFromValue(value any) (*HostPort, error) {
+func urlHostPortFromValue(value any) (*HostPort, error) {
 	switch v := value.(type) {
 	case *HostPort:
 		if v == nil {
