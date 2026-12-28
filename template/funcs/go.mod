@@ -7,7 +7,7 @@ require (
 	github.com/JFAexe/pkg/cache v0.1.0
 	github.com/JFAexe/pkg/convert v0.1.0
 	github.com/JFAexe/pkg/env v0.1.0
-	github.com/JFAexe/pkg/reflection v0.1.0
+	github.com/JFAexe/pkg/reflection v0.2.0
 	github.com/JFAexe/pkg/template v0.1.0
 	github.com/bmatcuk/doublestar/v4 v4.10.7
 	github.com/goccy/go-yaml v1.19.2

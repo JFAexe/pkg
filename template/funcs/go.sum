@@ -6,8 +6,8 @@ github.com/JFAexe/pkg/convert v0.1.0 h1:Riy/rtR/DjG3vMushjTiK7ZaXPL3k/z6AmbHbwcp
 github.com/JFAexe/pkg/convert v0.1.0/go.mod h1:zSxfcycB3DNKaz7IIT1FfBYpQnXDZKjzy/TfH6bHKBQ=
 github.com/JFAexe/pkg/env v0.1.0 h1:Ldbeu942cxLSocd3ZpxYIEPXSRFGbvtVcnW/8EIatdU=
 github.com/JFAexe/pkg/env v0.1.0/go.mod h1:Sdg1bA1dj/VtOpXE/FK2VXH8MOllANqnP+Xcv/i3h04=
-github.com/JFAexe/pkg/reflection v0.1.0 h1:Egp3D9mE2a8miW0EspFfHVKUJz9pNtgoVHwdDMSyhZc=
-github.com/JFAexe/pkg/reflection v0.1.0/go.mod h1:h8RMKnA1DFleXXRRki0h0Gr8zGGb+CUhNPoSXS/qszc=
+github.com/JFAexe/pkg/reflection v0.2.0 h1:4rDsRBLf6ggXBrAwM76EA65oXzrCkGiEJl9r/Kp58co=
+github.com/JFAexe/pkg/reflection v0.2.0/go.mod h1:h8RMKnA1DFleXXRRki0h0Gr8zGGb+CUhNPoSXS/qszc=
 github.com/JFAexe/pkg/template v0.1.0 h1:9fan+pfMNweUsk5te3iP75o35yqWo81bYv9KmVAewFw=
 github.com/JFAexe/pkg/template v0.1.0/go.mod h1:gEnIinOso4s0mnEenAItwmDwEDQ2jzBN8hHbeD4uOVo=
 github.com/bmatcuk/doublestar/v4 v4.10.7 h1:zcFCzVP2tosKRCXLXISX2dQ9YWXAvB3u7bhc1CDLc64=

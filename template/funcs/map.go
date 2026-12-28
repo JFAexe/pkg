@@ -134,9 +134,53 @@ func (Map) Merge(args ...any) map[any]any {
 			continue
 		}
 
-		for iter := rv.MapRange(); iter.Next(); {
-			t[iter.Key().Interface()] = iter.Value().Interface()
+		reflection.Merge(t, rv, false)
+	}
+
+	return t
+}
+
+// DeepMerge returns a new map containing the entries of the piped map,
+// deeply merged with the entries of the source maps.
+//
+// Sources are applied in argument order over the piped map: later sources
+// override earlier ones. Maps are merged recursively; non-map values in
+// sources replace target values. The target and source maps are not
+// modified, and nested maps in the result are map[any]any. Non-map
+// arguments are skipped.
+//
+// Signatures:
+//
+//	( items ...any, item map[any]any ) -> map[any]any
+//
+// Examples:
+//
+//	Map.DeepMerge ( Map "a" ( Map "b" 2 "c" 3 ) ) ( Map "a" ( Map "b" 1 ) "x" 1 ) -> map[a:map[b:2 c:3] x:1]
+//	Map "a" ( Map "b" 1 ) | Map.DeepMerge ( Map "a" ( Map "b" 2 ) ) -> map[a:map[b:2]]
+func (Map) DeepMerge(args ...any) map[any]any {
+	if len(args) == 0 {
+		return make(map[any]any)
+	}
+
+	var (
+		to, with = popOne(args)
+		t        = make(map[any]any)
+	)
+
+	rv, ok := reflection.MapValue(to)
+	if !ok {
+		rv = reflect.ValueOf(convert.ToAnyMap(to))
+	}
+
+	reflection.Merge(t, rv, true)
+
+	for _, w := range with {
+		rv, ok := reflection.MapValue(w)
+		if !ok {
+			continue
 		}
+
+		reflection.Merge(t, rv, true)
 	}
 
 	return t
