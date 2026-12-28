@@ -1,3 +1,5 @@
+github.com/JFAexe/pkg/armor v0.1.0 h1:4AzfwACiVflhsrBtpXPTExOH34EZ/c+r1FhBtDyMEDY=
+github.com/JFAexe/pkg/armor v0.1.0/go.mod h1:GZQ0HI6nzssCfFalfohBw8fbs9R86wWpxS9tzhnwLbs=
 github.com/JFAexe/pkg/bytesize v0.1.0 h1:17nsl1DFBjQG5NV2mLuWfgcODficxtz9oTrjjjFV2Io=
 github.com/JFAexe/pkg/bytesize v0.1.0/go.mod h1:lSByBjQFRoNiZm/p2XOtcAsoQABmwcPLFKzCPjjQWdU=
 github.com/JFAexe/pkg/cache v0.1.0 h1:2fncsQQs2IkMKxyPTDCLC8Uodd3IEbXVrC4eA6UkkMU=

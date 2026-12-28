@@ -2,6 +2,7 @@ package funcs
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"time"
 
@@ -491,7 +492,7 @@ func (Time) Layout(value any) (string, error) {
 
 	layout, ok := TimeLayouts[k]
 	if !ok {
-		return "", fmt.Errorf("invalid layout %#q, supported: %s", k, joinKeys(TimeLayouts))
+		return "", fmt.Errorf("invalid layout %#q, supported: %s", k, joinStrings(maps.Keys(TimeLayouts)))
 	}
 
 	return layout, nil

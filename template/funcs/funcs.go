@@ -5,7 +5,7 @@ package funcs
 
 import (
 	"errors"
-	"maps"
+	"iter"
 	"slices"
 	"strings"
 
@@ -96,8 +96,8 @@ func normalizeString(value any) string {
 	return strings.ToLower(strings.TrimSpace(convert.ToString(value)))
 }
 
-func joinKeys[M ~map[string]V, V any](m M) string {
-	return strings.Join(slices.Sorted(maps.Keys(m)), ", ")
+func joinStrings(it iter.Seq[string]) string {
+	return strings.Join(slices.Sorted(it), ", ")
 }
 
 func popOne(args []any) (first any, rest []any) {

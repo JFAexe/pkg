@@ -3,6 +3,7 @@ module github.com/JFAexe/pkg/template/funcs
 go 1.27.0
 
 require (
+	github.com/JFAexe/pkg/armor v0.1.0
 	github.com/JFAexe/pkg/bytesize v0.1.0
 	github.com/JFAexe/pkg/cache v0.1.0
 	github.com/JFAexe/pkg/convert v0.1.0
