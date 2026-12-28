@@ -3,7 +3,6 @@ package funcs
 import (
 	"bytes"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"strings"
 	"sync/atomic"
@@ -12,7 +11,10 @@ import (
 	"github.com/JFAexe/pkg/template"
 )
 
-const maxIncludeDepth = 16
+const (
+	maxIncludeDepth = 16
+	maxInlineDepth  = 16
+)
 
 // TemplateFunctions returns a function map of templating functions.
 func TemplateFunctions[T template.Renderer](t T) template.FuncMap {
@@ -82,8 +84,8 @@ func Include[T template.Renderer](t T) func(args ...any) (string, error) {
 // The string is parsed with the standard action delimiters
 // unless overridden with the delims option ("delims=<left> <right>").
 //
-// Inline templates cannot be nested; calling inline inside an inline
-// template is a runtime error.
+// Inline templates can be nested; nesting is limited to 16 levels
+// to prevent infinite recursion.
 //
 // Supported options:
 //   - delims: override left and right delimiters, separated by a space
@@ -101,7 +103,13 @@ func Include[T template.Renderer](t T) func(args ...any) (string, error) {
 //	Inline "delims=<% %>" ( Map "name" "tem" ) "Hello, <% .name %>" -> Hello, tem
 //	"{{ Math.Add 1 2 }}" | Inline -> 3
 func Inline[T template.Renderer](t T) func(args ...any) (string, error) {
+	var depth atomic.Int32
+
 	return func(args ...any) (string, error) {
+		if depth.Load() >= maxInlineDepth {
+			return "", fmt.Errorf("inline depth limit exceeded (%d)", maxInlineDepth)
+		}
+
 		var (
 			left, right string
 			tpl, ctx    any
@@ -120,6 +128,9 @@ func Inline[T template.Renderer](t T) func(args ...any) (string, error) {
 		default:
 			tpl, ctx, opts = popTwo(args)
 		}
+
+		depth.Add(1)
+		defer depth.Add(-1)
 
 		clone, err := template.Wrap(t).Clone()
 		if err != nil {
@@ -151,14 +162,6 @@ func Inline[T template.Renderer](t T) func(args ...any) (string, error) {
 		}
 
 		clone.Delims(left, right)
-
-		if _, err := clone.Funcs(template.FuncMap{
-			"inline": func(...any) (string, error) {
-				return "", errors.New("inline templates are restricted inside of inline templates")
-			},
-		}); err != nil {
-			return "", fmt.Errorf("failed to update inline function reference: %w", err)
-		}
 
 		name := fmt.Sprint("inline_", strings.ToLower(rand.Text()))
 
