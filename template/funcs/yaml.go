@@ -23,9 +23,7 @@ func YAMLNamespace() template.FuncMap {
 // YAMLFunctions returns a function map binding every [YAML] method under
 // the "yaml" prefix.
 func YAMLFunctions() template.FuncMap {
-	var ns YAML
-
-	return NamespaceFunctions("yaml", ns)
+	return NamespaceFunctions[YAML]("yaml")
 }
 
 // YAMLInit implements the "yaml" namespace dispatch: it encodes the

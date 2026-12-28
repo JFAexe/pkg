@@ -31,9 +31,7 @@ func HashNamespace() template.FuncMap {
 // HashFunctions returns a function map binding every [Hash] method under
 // the "hash" prefix.
 func HashFunctions() template.FuncMap {
-	var ns Hash
-
-	return NamespaceFunctions("hash", ns)
+	return NamespaceFunctions[Hash]("hash")
 }
 
 // Hash provides functions for computing checksums and cryptographic

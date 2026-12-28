@@ -44,9 +44,7 @@ func FilepathNamespace() template.FuncMap {
 // FilepathFunctions returns a function map binding every [Filepath] method
 // under the "filepath" prefix.
 func FilepathFunctions() template.FuncMap {
-	var ns Filepath
-
-	return NamespaceFunctions("filepath", ns)
+	return NamespaceFunctions[Filepath]("filepath")
 }
 
 // Filepath provides functions for path manipulation and file system

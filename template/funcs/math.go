@@ -20,9 +20,7 @@ func MathNamespace() template.FuncMap {
 // MathFunctions returns a function map binding every [Math] method under
 // the "math" prefix.
 func MathFunctions() template.FuncMap {
-	var ns Math
-
-	return NamespaceFunctions("math", ns)
+	return NamespaceFunctions[Math]("math")
 }
 
 // Math provides arithmetic functions.

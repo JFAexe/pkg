@@ -26,10 +26,8 @@ func IPNamespace() template.FuncMap {
 
 // IPFunctions returns a function map binding every [IP] method under
 // the "ip" prefix.
-func IpFunctions() template.FuncMap {
-	var ns IP
-
-	return NamespaceFunctions("ip", ns)
+func IPFunctions() template.FuncMap {
+	return NamespaceFunctions[IP]("ip")
 }
 
 // IP provides functions for working with IP addresses and prefixes.

@@ -60,9 +60,7 @@ func URLNamespace() template.FuncMap {
 // URLFunctions returns a function map binding every [URL] method under
 // the "url" prefix.
 func URLFunctions() template.FuncMap {
-	var ns URL
-
-	return NamespaceFunctions("url", ns)
+	return NamespaceFunctions[URL]("url")
 }
 
 // URL provides functions for parsing, inspecting and building URLs, and for

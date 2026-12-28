@@ -22,9 +22,7 @@ func RegexNamespace() template.FuncMap {
 // RegexFunctions returns a function map binding every [Regex] method
 // under the "regex" prefix.
 func RegexFunctions() template.FuncMap {
-	var ns Regex
-
-	return NamespaceFunctions("regex", ns)
+	return NamespaceFunctions[Regex]("regex")
 }
 
 // Regex provides functions for working with regular expressions.

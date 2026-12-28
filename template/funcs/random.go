@@ -43,9 +43,7 @@ func RandomNamespace() template.FuncMap {
 // RandomFunctions returns a function map binding every [Random] method
 // under the "random" prefix.
 func RandomFunctions() template.FuncMap {
-	var ns Random
-
-	return NamespaceFunctions("random", ns)
+	return NamespaceFunctions[Random]("random")
 }
 
 // Random provides cryptographically secure random values.

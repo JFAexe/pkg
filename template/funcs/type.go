@@ -16,9 +16,7 @@ func TypeNamespace() template.FuncMap {
 // TypeFunctions returns a function map binding every [Type] method under
 // the "type" prefix.
 func TypeFunctions() template.FuncMap {
-	var ns Type
-
-	return NamespaceFunctions("value", ns)
+	return NamespaceFunctions[Type]("type")
 }
 
 // Type provides type inspection functions reporting the dynamic type

@@ -21,9 +21,7 @@ func BytesizeNamespace() template.FuncMap {
 // BytesizeFunctions returns a function map binding every [Bytesize] method
 // under the "bytesize" prefix.
 func BytesizeFunctions() template.FuncMap {
-	var ns Bytesize
-
-	return NamespaceFunctions("bytesize", ns)
+	return NamespaceFunctions[Bytesize]("bytesize")
 }
 
 // Bytesize provides functions for parsing, formatting and converting byte

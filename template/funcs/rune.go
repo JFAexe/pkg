@@ -33,9 +33,7 @@ func RuneNamespace() template.FuncMap {
 // RuneFunctions returns a function map binding every [Rune] method
 // under the "rune" prefix.
 func RuneFunctions() template.FuncMap {
-	var ns Rune
-
-	return NamespaceFunctions("rune", ns)
+	return NamespaceFunctions[Rune]("rune")
 }
 
 // Rune provides functions for building character sets.

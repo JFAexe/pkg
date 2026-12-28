@@ -6,7 +6,6 @@ package funcs
 import (
 	"errors"
 	"maps"
-	"reflect"
 	"slices"
 	"strings"
 
@@ -67,7 +66,7 @@ func NamespaceVariadic[T any](fn NamespaceInit[T], base ...T) func(...any) (any,
 // the instance as prefix + method name.
 func NamespaceFunctions[T any](prefix string, instance ...T) template.FuncMap {
 	var (
-		val = reflection.IndirectValue(instance)
+		val = reflection.IndirectValue(coalesceZero(instance))
 		typ = val.Type()
 		out = make(template.FuncMap, typ.NumMethod())
 	)
@@ -83,7 +82,7 @@ func NamespaceFunctions[T any](prefix string, instance ...T) template.FuncMap {
 
 func coalesceZero[T any](possible []T) T {
 	for _, p := range possible {
-		if v := reflect.ValueOf(p); v.IsValid() && !v.IsZero() {
+		if !reflection.IsZero(p) {
 			return p
 		}
 	}

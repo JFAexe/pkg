@@ -29,9 +29,7 @@ func StringNamespace() template.FuncMap {
 // StringFunctions returns a function map binding every [String] method
 // under the "string" prefix.
 func StringFunctions() template.FuncMap {
-	var ns String
-
-	return NamespaceFunctions("string", ns)
+	return NamespaceFunctions[String]("string")
 }
 
 // String provides string manipulation functions.

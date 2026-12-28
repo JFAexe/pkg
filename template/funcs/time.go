@@ -72,9 +72,7 @@ func TimeNamespace() template.FuncMap {
 // TimeFunctions returns a function map binding every [Time] method under
 // the "time" prefix.
 func TimeFunctions() template.FuncMap {
-	var ns Time
-
-	return NamespaceFunctions("time", ns)
+	return NamespaceFunctions[Time]("time")
 }
 
 // Time provides functions for parsing, formatting and converting

@@ -22,9 +22,7 @@ func MapNamespace() template.FuncMap {
 // MapFunctions returns a function map binding every [Map] method under
 // the "map" prefix.
 func MapFunctions() template.FuncMap {
-	var ns Map
-
-	return NamespaceFunctions("map", ns)
+	return NamespaceFunctions[Map]("map")
 }
 
 // MapInit implements the "map" namespace dispatch: it creates a new

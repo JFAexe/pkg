@@ -24,9 +24,7 @@ func ConvertNamespace() template.FuncMap {
 // ConvertFunctions returns a function map binding every [Convert] method
 // under the "to" prefix.
 func ConvertFunctions() template.FuncMap {
-	var ns Convert
-
-	return NamespaceFunctions("to", ns)
+	return NamespaceFunctions[Convert]("to")
 }
 
 // Convert provides functions for converting values between different types.

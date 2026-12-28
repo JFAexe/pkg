@@ -22,9 +22,7 @@ func UUIDNamespace() template.FuncMap {
 // UUIDFunctions returns a function map binding every [UUID] method under
 // the "uuid" prefix.
 func UUIDFunctions() template.FuncMap {
-	var ns UUID
-
-	return NamespaceFunctions("uuid", ns)
+	return NamespaceFunctions[UUID]("uuid")
 }
 
 // UUID provides functions for working with UUIDs.

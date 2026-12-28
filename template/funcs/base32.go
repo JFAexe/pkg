@@ -20,9 +20,7 @@ func Base32Namespace() template.FuncMap {
 // Base32Functions returns a function map binding every [Base32] method
 // under the "base32" prefix.
 func Base32Functions() template.FuncMap {
-	var ns Base32
-
-	return NamespaceFunctions("base32", ns)
+	return NamespaceFunctions[Base32]("base32")
 }
 
 // Base32Init implements the "base32" namespace dispatch: it encodes

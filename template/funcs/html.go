@@ -20,9 +20,7 @@ func HTMLNamespace() template.FuncMap {
 // HTMLFunctions returns a function map binding every [HTML] method under
 // the "html" prefix.
 func HTMLFunctions() template.FuncMap {
-	var ns HTML
-
-	return NamespaceFunctions("html", ns)
+	return NamespaceFunctions[HTML]("html")
 }
 
 // HTMLInit implements the "html" namespace dispatch: it escapes the

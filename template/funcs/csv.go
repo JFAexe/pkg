@@ -24,9 +24,7 @@ func CSVNamespace() template.FuncMap {
 // CSVFunctions returns a function map binding every [CSV] method under
 // the "csv" prefix.
 func CSVFunctions() template.FuncMap {
-	var ns CSV
-
-	return NamespaceFunctions("csv", ns)
+	return NamespaceFunctions[CSV]("csv")
 }
 
 // CSVInit implements the "csv" namespace dispatch: it forwards its arguments

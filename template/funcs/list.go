@@ -23,9 +23,7 @@ func ListNamespace() template.FuncMap {
 // ListFunctions returns a function map binding every [List] method under
 // the "list" prefix.
 func ListFunctions() template.FuncMap {
-	var ns List
-
-	return NamespaceFunctions("list", ns)
+	return NamespaceFunctions[List]("list")
 }
 
 // ListInit implements the "list" namespace dispatch: it creates a new

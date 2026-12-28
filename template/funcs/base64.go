@@ -20,9 +20,7 @@ func Base64Namespace() template.FuncMap {
 // Base64Functions returns a function map binding every [Base64] method
 // under the "base64" prefix.
 func Base64Functions() template.FuncMap {
-	var ns Base64
-
-	return NamespaceFunctions("base64", ns)
+	return NamespaceFunctions[Base64]("base64")
 }
 
 // Base64Init implements the "base64" namespace dispatch: it encodes

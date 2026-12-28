@@ -34,9 +34,7 @@ func PathNamespace() template.FuncMap {
 // PathFunctions returns a function map binding every [Path] method under
 // the "path" prefix.
 func PathFunctions() template.FuncMap {
-	var ns Path
-
-	return NamespaceFunctions("path", ns)
+	return NamespaceFunctions[Path]("path")
 }
 
 // Path provides functions for manipulating slash-separated paths

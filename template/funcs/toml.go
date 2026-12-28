@@ -21,9 +21,7 @@ func TOMLNamespace() template.FuncMap {
 // TOMLFunctions returns a function map binding every [TOML] method under
 // the "toml" prefix.
 func TOMLFunctions() template.FuncMap {
-	var ns TOML
-
-	return NamespaceFunctions("toml", ns)
+	return NamespaceFunctions[TOML]("toml")
 }
 
 // TOMLInit implements the "toml" namespace dispatch: it returns the

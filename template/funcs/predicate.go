@@ -44,9 +44,7 @@ func PredicateNamespace() template.FuncMap {
 // PredicateFunctions returns a function map binding every [Predicate] method
 // under the "predicate" prefix.
 func PredicateFunctions() template.FuncMap {
-	var ns Predicate
-
-	return NamespaceFunctions("predicate", ns)
+	return NamespaceFunctions[Predicate]("predicate")
 }
 
 // Predicate provides functions for composing predicates.

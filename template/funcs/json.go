@@ -22,9 +22,7 @@ func JSONNamespace() template.FuncMap {
 // JSONFunctions returns a function map binding every [JSON] method under
 // the "json" prefix.
 func JSONFunctions() template.FuncMap {
-	var ns JSON
-
-	return NamespaceFunctions("json", ns)
+	return NamespaceFunctions[JSON]("json")
 }
 
 // JSONInit implements the "json" namespace dispatch: it returns the

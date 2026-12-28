@@ -22,9 +22,7 @@ func DotenvNamespace(scope env.Scope) template.FuncMap {
 // DotenvFunctions returns a function map binding every [Dotenv] method
 // under the "dotenv" prefix.
 func DotenvFunctions(scope env.Scope) template.FuncMap {
-	var ns Dotenv
-
-	return NamespaceFunctions("dotenv", ns)
+	return NamespaceFunctions[Dotenv]("dotenv")
 }
 
 // DotenvInit implements the "dotenv" namespace dispatch: it encodes

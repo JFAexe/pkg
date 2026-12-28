@@ -20,9 +20,7 @@ func HexNamespace() template.FuncMap {
 // HexFunctions returns a function map binding every [Hex] method under
 // the "hex" prefix.
 func HexFunctions() template.FuncMap {
-	var ns Hex
-
-	return NamespaceFunctions("hex", ns)
+	return NamespaceFunctions[Hex]("hex")
 }
 
 // HexInit implements the "hex" namespace dispatch: it encodes the
