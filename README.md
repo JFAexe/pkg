@@ -6,6 +6,7 @@ A collection of reusable go packages mostly powered by [Not Invented Here syndro
 
 ## Packages
 
+- [armor](armor) - pgp-style ascii armor
 - [bytesize](bytesize) - easy byte-size representation
 - [cache](cache) - tiny concurrency-safe single-flight cache
 - [cli](cli) - personal cli utils
