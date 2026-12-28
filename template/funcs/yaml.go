@@ -3,7 +3,9 @@ package funcs
 import (
 	"bytes"
 	"encoding/base64"
+	"errors"
 	"fmt"
+	"io"
 
 	"github.com/JFAexe/pkg/convert"
 	"github.com/JFAexe/pkg/template"
@@ -118,6 +120,45 @@ func (YAML) Decode(value any) (any, error) {
 
 	if err := yaml.UnmarshalWithOptions(convert.ToByteSlice(value), &out, yaml.AllowDuplicateMapKey(), yaml.CustomUnmarshaler(yamlBinaryUnmarshaler)); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal yaml: %w", err)
+	}
+
+	return out, nil
+}
+
+// DecodeAll decodes every YAML document in the piped string into Go values.
+//
+// Documents separated by "---" are decoded in input order. Decoding rules
+// match [YAML.Decode]: mappings become map[string]any, sequences become
+// []any, and duplicate map keys are allowed with the last value winning.
+// Empty input yields an empty list. Returns an error when any document is
+// not valid YAML; on error no partial result is returned.
+//
+// Signatures:
+//
+//	( value any ) -> []any
+//
+// Examples:
+//
+//	YAML.DecodeAll "a: 1\n---\nb: 2" -> [map[a:1] map[b:2]]
+//	YAML.DecodeAll "" -> []
+func (YAML) DecodeAll(value any) ([]any, error) {
+	var (
+		dec = yaml.NewDecoder(bytes.NewReader(convert.ToByteSlice(value)), yaml.AllowDuplicateMapKey(), yaml.CustomUnmarshaler(yamlBinaryUnmarshaler))
+		out = make([]any, 0)
+	)
+
+	for {
+		var doc any
+
+		if err := dec.Decode(&doc); err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+
+			return nil, fmt.Errorf("failed to unmarshal yaml: %w", err)
+		}
+
+		out = append(out, doc)
 	}
 
 	return out, nil
