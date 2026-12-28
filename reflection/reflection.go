@@ -37,6 +37,13 @@ var (
 
 var equalCache, compareCache cache.Cache[reflect.Type, *reflect.Method]
 
+type cloneKey struct {
+	typ reflect.Type
+	ptr uintptr
+	len int
+	cap int
+}
+
 // ResolveIndex converts i to an int64 slice, array or string index.
 //
 // Signed and unsigned integers are accepted directly; unsigned values
@@ -422,6 +429,52 @@ func Equal(value, target any) bool {
 	return compareNumbers(a, b) == 0
 }
 
+// Clone returns a deep copy of value.
+//
+// Maps, slices, arrays, pointers, interfaces and exported struct fields
+// are cloned recursively; other values and unexported struct fields are
+// copied as is. Nil values keep their type and nilness, and slice capacity
+// is preserved. Cyclic references are preserved and point to the
+// corresponding value in the clone.
+func Clone[T any](value T) T {
+	rv := reflect.ValueOf(value)
+
+	switch rv.Kind() {
+	case reflect.Map, reflect.Pointer, reflect.Slice, reflect.Array, reflect.Struct, reflect.Interface:
+	default:
+		return value
+	}
+
+	cloned := cloneValue(rv, make(map[cloneKey]reflect.Value))
+	if !cloned.IsValid() {
+		return value
+	}
+
+	result, ok := cloned.Interface().(T)
+	if !ok {
+		return value
+	}
+
+	return result
+}
+
+// Merge merges the entries of src into dst.
+//
+// src must be a map; non-map values are ignored. dst must be non-nil.
+// When deep is false entries are copied as is, replacing existing
+// entries. When deep is true nested maps are merged recursively, and
+// missing nested maps are created as map[any]any; non-map values still
+// replace existing entries. Existing nested map[any]any values in dst are
+// updated in place, while maps in src are never modified.
+func Merge(dst map[any]any, src any, deep bool) {
+	sv, ok := MapValue(src)
+	if !ok {
+		return
+	}
+
+	mergeValue(dst, sv, deep)
+}
+
 func methodCompute(t reflect.Type, name string, result reflect.Kind) func() (*reflect.Method, error) {
 	return func() (*reflect.Method, error) {
 		if method, ok := methodLookup(t, name, result); ok {
@@ -521,5 +574,141 @@ func toBigFloat(v reflect.Value) *big.Float {
 		return f.SetUint64(v.Uint())
 	default:
 		return f.SetFloat64(v.Float())
+	}
+}
+
+func cloneValue(value reflect.Value, seen map[cloneKey]reflect.Value) reflect.Value {
+	if !value.IsValid() {
+		return value
+	}
+
+	switch value.Kind() {
+	case reflect.Interface:
+		if value.IsNil() {
+			return value
+		}
+
+		return cloneValue(value.Elem(), seen)
+	case reflect.Map:
+		if value.IsNil() {
+			return value
+		}
+
+		key := cloneKey{
+			typ: value.Type(),
+			ptr: value.Pointer(),
+		}
+
+		if out, ok := seen[key]; ok {
+			return out
+		}
+
+		out := reflect.MakeMapWithSize(value.Type(), value.Len())
+
+		seen[key] = out
+
+		for iter := value.MapRange(); iter.Next(); {
+			out.SetMapIndex(iter.Key(), cloneValue(iter.Value(), seen))
+		}
+
+		return out
+	case reflect.Pointer:
+		if value.IsNil() {
+			return value
+		}
+
+		key := cloneKey{
+			typ: value.Type(),
+			ptr: value.Pointer(),
+		}
+
+		if out, ok := seen[key]; ok {
+			return out
+		}
+
+		out := reflect.New(value.Type().Elem())
+
+		seen[key] = out
+
+		out.Elem().Set(cloneValue(value.Elem(), seen))
+
+		return out
+	case reflect.Slice:
+		if value.IsNil() {
+			return value
+		}
+
+		key := cloneKey{
+			typ: value.Type(),
+			ptr: value.Pointer(),
+			len: value.Len(),
+			cap: value.Cap(),
+		}
+
+		if out, ok := seen[key]; ok {
+			return out
+		}
+
+		out := reflect.MakeSlice(value.Type(), value.Len(), value.Cap())
+
+		seen[key] = out
+
+		for i := range value.Len() {
+			out.Index(i).Set(cloneValue(value.Index(i), seen))
+		}
+
+		return out
+	case reflect.Array:
+		out := reflect.New(value.Type()).Elem()
+
+		for i := range value.Len() {
+			out.Index(i).Set(cloneValue(value.Index(i), seen))
+		}
+
+		return out
+	case reflect.Struct:
+		out := reflect.New(value.Type()).Elem()
+		out.Set(value)
+
+		for i := range value.NumField() {
+			if value.Type().Field(i).IsExported() {
+				out.Field(i).Set(cloneValue(value.Field(i), seen))
+			}
+		}
+
+		return out
+	default:
+		return value
+	}
+}
+
+func mergeValue(dst map[any]any, src reflect.Value, deep bool) {
+	for iter := src.MapRange(); iter.Next(); {
+		var (
+			key   = iter.Key().Interface()
+			value = iter.Value().Interface()
+		)
+
+		if !deep {
+			dst[key] = value
+
+			continue
+		}
+
+		sv, ok := MapValue(value)
+		if !ok {
+			dst[key] = value
+
+			continue
+		}
+
+		dv, ok := dst[key].(map[any]any)
+		if !ok {
+			dv = make(map[any]any, sv.Len())
+		}
+
+		mergeValue(dv, sv, true)
+
+		dst[key] = dv
 	}
 }
