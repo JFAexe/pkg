@@ -36,8 +36,8 @@ type Bytesize struct{}
 //
 // Examples:
 //
-//	Bytesize.Units.Kilobyte -> 1.0KB
-//	Bytesize.Units.Mebibyte -> 1.0MiB
+//	Bytesize.Units.Kilobyte -> 1KB
+//	Bytesize.Units.Mebibyte -> 1MiB
 func (Bytesize) Units() map[string]bytesize.Bytesize {
 	return map[string]bytesize.Bytesize{
 		"Byte":     bytesize.Byte,
@@ -91,9 +91,12 @@ func (Bytesize) IsValid(value any) bool {
 //	Bytesize.IsDecimal 1000 -> true
 //	Bytesize.IsDecimal 4096 -> false
 func (Bytesize) IsDecimal(value any) bool {
-	b := convert.ToBytesize(value)
+	var (
+		b = convert.ToBytesize(value)
+		u = bytesize.ClosestDelimiter(b)
+	)
 
-	return b > 0 && b%bytesize.Kilobyte == 0
+	return u == bytesize.Byte || u == bytesize.ClosestDecimalDelimiter(b)
 }
 
 // IsBinary reports whether the closest unit for the piped value is a binary
@@ -111,9 +114,12 @@ func (Bytesize) IsDecimal(value any) bool {
 //	Bytesize.IsBinary 1000 -> false
 //	Bytesize.IsBinary "1 MiB" -> true
 func (Bytesize) IsBinary(value any) bool {
-	b := convert.ToBytesize(value)
+	var (
+		b = convert.ToBytesize(value)
+		u = bytesize.ClosestDelimiter(b)
+	)
 
-	return b > 0 && b%bytesize.Kibibyte == 0
+	return u == bytesize.Byte || u != bytesize.ClosestDecimalDelimiter(b)
 }
 
 // Into returns the piped byte size as a ratio of the given unit.
@@ -185,9 +191,9 @@ func (Bytesize) Unit(args ...any) string {
 //
 // Examples:
 //
-//	Bytesize.Format false "KB" 2 2048 -> 2.0KB
-//	Bytesize.Format true "KiB" 2 2048 -> 2.0 Kibibytes
-//	Bytesize.Format false "" 2 1000 -> 1.0KB
+//	Bytesize.Format false "KB" 2 2048 -> 2KB
+//	Bytesize.Format true "KiB" 2 2048 -> 2 Kibibytes
+//	Bytesize.Format false "" 2 1000 -> 1KB
 func (Bytesize) Format(long, unit, precision, value any) string {
 	return convert.ToBytesize(value).Format(convert.ToInt(precision), convert.ToBytesize(unit), convert.ToBool(long))
 }
@@ -197,7 +203,7 @@ func (Bytesize) Format(long, unit, precision, value any) string {
 // If the value is an exact multiple of its closest decimal unit, a decimal
 // unit is used. Otherwise values that are exact multiples of one kibibyte use
 // binary units. Remaining values use the closest decimal unit. Values below
-// one kibibyte, including zero, yield Byte.
+// one kilobyte, including zero, yield Byte.
 //
 // Signatures:
 //
@@ -205,11 +211,11 @@ func (Bytesize) Format(long, unit, precision, value any) string {
 //
 // Examples:
 //
-//	Bytesize.Delimiter 1000 -> 1.0KB
-//	Bytesize.Delimiter 1024 -> 1.0KiB
-//	Bytesize.Delimiter 10240 -> 1.0KiB
-//	Bytesize.Delimiter "1 TB" -> 1.0TB
-//	Bytesize.Delimiter "100000 TiB" -> 1.0PiB
+//	Bytesize.Delimiter 1000 -> 1KB
+//	Bytesize.Delimiter 1024 -> 1KiB
+//	Bytesize.Delimiter 10240 -> 1KiB
+//	Bytesize.Delimiter "1 TB" -> 1TB
+//	Bytesize.Delimiter "100000 TiB" -> 1PiB
 func (Bytesize) Delimiter(value any) bytesize.Bytesize {
 	return bytesize.ClosestDelimiter(convert.ToBytesize(value))
 }
@@ -226,8 +232,8 @@ func (Bytesize) Delimiter(value any) bytesize.Bytesize {
 //
 // Examples:
 //
-//	Bytesize.DecimalDelimiter 1000 -> 1.0KB
-//	Bytesize.DecimalDelimiter 1024 -> 1.0KB
+//	Bytesize.DecimalDelimiter 1000 -> 1KB
+//	Bytesize.DecimalDelimiter 1024 -> 1KB
 func (Bytesize) DecimalDelimiter(value any) bytesize.Bytesize {
 	return bytesize.ClosestDecimalDelimiter(convert.ToBytesize(value))
 }
@@ -243,8 +249,8 @@ func (Bytesize) DecimalDelimiter(value any) bytesize.Bytesize {
 //
 // Examples:
 //
-//	Bytesize.BinaryDelimiter 1000 -> 1.0B
-//	Bytesize.BinaryDelimiter 1024 -> 1.0KiB
+//	Bytesize.BinaryDelimiter 1000 -> 1B
+//	Bytesize.BinaryDelimiter 1024 -> 1KiB
 func (Bytesize) BinaryDelimiter(value any) bytesize.Bytesize {
 	return bytesize.ClosestBinaryDelimiter(convert.ToBytesize(value))
 }
@@ -261,9 +267,9 @@ func (Bytesize) BinaryDelimiter(value any) bytesize.Bytesize {
 //
 // Examples:
 //
-//	Bytesize.BySuffix "KB" -> 1.0KB
-//	Bytesize.BySuffix "KiB" -> 1.0KiB
-//	Bytesize.BySuffix "nope" -> 1.0B
+//	Bytesize.BySuffix "KB" -> 1KB
+//	Bytesize.BySuffix "KiB" -> 1KiB
+//	Bytesize.BySuffix "nope" -> 1B
 func (Bytesize) BySuffix(value any) bytesize.Bytesize {
 	return max(bytesize.Byte, bytesize.UnitBySuffix(convert.ToString(value)))
 }

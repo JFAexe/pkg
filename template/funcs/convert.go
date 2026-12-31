@@ -250,7 +250,7 @@ func (Convert) IP(value any) netip.Addr {
 // Examples:
 //
 //	Convert.Bytesize "10 kB" -> 10KB
-//	Convert.Bytesize 2048 -> 2.0KiB
+//	Convert.Bytesize 2048 -> 2KiB
 //	Convert.Bytesize 100 -> 100B
 func (Convert) Bytesize(value any) bytesize.Bytesize {
 	return convert.ToBytesize(value)
@@ -445,7 +445,7 @@ func (Convert) IPs(value any) []netip.Addr {
 //
 // Examples:
 //
-//	List "10 kB" 2048 | Convert.Bytesizes -> [10KB 2.0KiB]
+//	List "10 kB" 2048 | Convert.Bytesizes -> [10KB 2KiB]
 func (Convert) Bytesizes(value any) []bytesize.Bytesize {
 	return convert.ToBytesizeSlice(value)
 }
