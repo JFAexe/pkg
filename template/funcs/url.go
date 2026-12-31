@@ -235,8 +235,8 @@ func (URL) SplitHostPort(value any) (*HostPort, error) {
 
 // Parse parses the piped value as a URL.
 //
-// A *[url.URL] or [url.URL] is returned unchanged. Other values are converted to
-// a string and parsed with [net/url].
+// A [*url.URL] is returned unchanged. Other values are converted to a string
+// and parsed with [net/url].
 //
 // Signatures:
 //

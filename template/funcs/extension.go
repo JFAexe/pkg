@@ -137,8 +137,7 @@ func Coalesce(args ...any) any {
 
 // Default returns default when the piped value is empty and the value itself otherwise.
 //
-// Emptiness is the same check as in isEmpty: nil, a zero value, or a string,
-// slice or map of length zero.
+// Emptiness is determined using the same rules as [IsEmpty].
 //
 // Signatures:
 //
@@ -176,8 +175,8 @@ func Zero(value any) any {
 
 // IsZero reports whether the piped value is the zero value of its type.
 //
-// This is a stricter check than isEmpty: a non-nil interface holding
-// a zero value is considered zero.
+// Pointers and interfaces are unwrapped first; nil values are considered
+// zero. Unlike [IsEmpty], a non-nil empty slice or map is not zero.
 //
 // Signatures:
 //
@@ -192,10 +191,11 @@ func IsZero(value any) bool {
 	return reflection.IsZero(value)
 }
 
-// IsEmpty reports whether the piped value is empty: nil, a zero value,
-// or a string, slice or map of length zero.
+// IsEmpty reports whether the piped value is empty.
 //
-// For structs, all fields must be zero values for the struct to be considered empty.
+// Slices, arrays and maps are empty when their length is zero, and every
+// other kind falls back to [IsZero]. A nil value is considered empty.
+// For structs, all fields must be zero values.
 //
 // Signatures:
 //
@@ -352,8 +352,10 @@ func QueryOr(args ...any) any {
 // Index resolves a path in the piped item and returns the addressed value.
 //
 // Path elements are map keys, struct field names or list indices,
-// one level per element. Strings accept exactly one rune index; the result
-// is that rune. A single list of path elements is accepted as well.
+// one level per element. Negative indices for lists, arrays and strings
+// count from the end (-1 is the last element). Strings accept exactly one
+// rune index; the result is that rune. A single list of path elements is
+// accepted as well.
 //
 // Returns an error when a path element cannot be resolved.
 //
@@ -368,8 +370,9 @@ func QueryOr(args ...any) any {
 //
 //	Map "a" 1 "b" 2 | Index "b" -> 2
 //	Index 0 ( List "x" "y" ) -> x
+//	Index -1 ( List "x" "y" ) -> y
 //	Index 1 "hello" -> 101 (the rune 'e')
-//	printf "%c" ( Index 1 "hello" ) -> e
+//	printf "%c" ( Index -1 "hello" ) -> o
 func Index(args ...any) (any, error) {
 	if len(args) == 0 {
 		return nil, fmt.Errorf("index: missing item")
@@ -386,8 +389,9 @@ func Index(args ...any) (any, error) {
 // With no path, it returns item unless item is empty; otherwise it returns
 // fallback. A resolved nil value is returned as nil.
 //
-// Path arguments may be passed separately or as one list. Strings accept
-// exactly one rune index.
+// Path arguments may be passed separately or as one list. Negative indices
+// for lists, arrays and strings count from the end. Strings accept exactly
+// one rune index.
 //
 // Signatures:
 //
@@ -424,9 +428,10 @@ func IndexOr(args ...any) any {
 // when the path cannot be resolved, value is set at the path first and then
 // returned.
 //
-// The item is modified in place, so structs must be passed as pointers for the
-// assignment to succeed. Maps are always modified in place. The original map
-// type is preserved.
+// Negative indices for lists and arrays count from the end. The item is
+// modified in place, so structs must be passed as pointers for the assignment
+// to succeed. Maps are always modified in place. The original map type is
+// preserved.
 //
 // Signatures:
 //
@@ -462,10 +467,11 @@ func IndexOrSet(args ...any) (any, error) {
 // Set assigns value at the path in the piped item and returns the item.
 //
 // Path elements are map keys, struct field names or list indices.
-// Intermediate path elements must already exist. For maps, the final key is
-// created when missing; for structs, fields must exist and the struct must be
-// passed as a pointer; for lists, the index must be within bounds. Strings
-// cannot be modified. The item is returned with its original type.
+// Negative indices for lists and arrays count from the end. Intermediate path
+// elements must already exist. For maps, the final key is created when
+// missing; for structs, fields must exist and the struct must be passed as a
+// pointer; for lists, the index must be within bounds. Strings cannot be
+// modified. The item is returned with its original type.
 //
 // Signatures:
 //
@@ -477,6 +483,7 @@ func IndexOrSet(args ...any) (any, error) {
 //
 //	Map "a" 1 | Set "b" 2 -> map[a:1 b:2]
 //	Set 0 9 ( List 1 2 ) -> [9 2]
+//	Set -1 9 ( List 1 2 ) -> [1 9]
 //	Map "user" ( Map "age" 1 ) | Set "user" "name" "Jane" -> map[user:map[age:1 name:Jane]]
 func Set(args ...any) (any, error) {
 	if len(args) < 3 {
@@ -491,10 +498,11 @@ func Set(args ...any) (any, error) {
 // Unset removes the key at the path from the piped map or resets the field of
 // the piped struct to its zero value, and returns the item.
 //
-// The path may traverse lists; only the final element must name a map key or
-// struct field. Elements cannot be removed from lists themselves. Missing map
-// keys and nil pointers encountered before the final element are a no-op.
-// Structs must be passed as pointers for the reset to take effect.
+// The path may traverse lists, where negative indices count from the end; only
+// the final element must name a map key or struct field. Elements cannot be
+// removed from lists themselves. Missing map keys and nil pointers encountered
+// before the final element are a no-op. Structs must be passed as pointers for
+// the reset to take effect.
 //
 // Signatures:
 //
