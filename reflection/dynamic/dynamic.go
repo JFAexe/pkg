@@ -15,8 +15,9 @@ var ErrIndexRequired = errors.New("at least one key/index is required")
 // Index resolves a flat path in item and returns the addressed value.
 //
 // Each path element is a map key, struct field name or list index,
-// resolved one level at a time with [reflection.Lookup]. Path elements
-// are used as-is; nested lists are not flattened.
+// resolved one level at a time with [reflection.Lookup]. Negative indices
+// for strings, slices and arrays count from the end. Path elements are
+// used as-is; nested lists are not flattened.
 //
 // Returns an error wrapping [ErrIndexRequired] when args is empty, or
 // naming the path element that could not be resolved.
@@ -42,7 +43,8 @@ func Index(item any, args []any) (any, error) {
 // Set assigns value at the flat path in the item and returns the item.
 //
 // Intermediate path elements must already exist; the last one is created
-// for maps or must be settable for structs and lists.
+// for maps or must be settable for structs and lists. Negative indices for
+// slices and arrays count from the end.
 func Set(item, value any, path []any) (any, error) {
 	if len(path) == 0 {
 		return item, fmt.Errorf("set: %w", ErrIndexRequired)
@@ -74,7 +76,8 @@ func Set(item, value any, path []any) (any, error) {
 //
 // Missing map keys and nil pointers encountered while resolving the
 // path are a no-op. A nil pointer used as the final target returns
-// [reflection.ErrNilPointer].
+// [reflection.ErrNilPointer]. Negative indices for slices and arrays in
+// intermediate path elements count from the end.
 func Unset(item any, path []any) (any, error) {
 	if len(path) == 0 {
 		return item, fmt.Errorf("unset: %w", ErrIndexRequired)

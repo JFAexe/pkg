@@ -10,6 +10,7 @@ import (
 	"math/big"
 	"reflect"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/JFAexe/pkg/cache"
 )
@@ -49,7 +50,8 @@ type cloneKey struct {
 // Signed and unsigned integers are accepted directly; unsigned values
 // exceeding [math.MaxInt64] are rejected. Floats are accepted only if
 // they are finite, integral and within [math.MinInt64, math.MaxInt64).
-// Anything else returns [ErrInvalidIndex].
+// Anything else returns [ErrInvalidIndex]. A negative index is returned
+// as is; [Lookup] and [Set] interpret it as counting from the end.
 func ResolveIndex(index any) (int64, error) {
 	switch v := reflect.ValueOf(index); v.Kind() {
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
@@ -119,7 +121,8 @@ func ResolveField(target reflect.Value, key any) (reflect.Value, error) {
 // interfaces are unwrapped first, and a nil target returns
 // [ErrNilPointer]. key is interpreted depending on the target kind:
 //
-//   - slice, array, string: an integer index; see [ResolveIndex]
+//   - slice, array, string: an integer index; a negative index counts
+//     from the end (-1 is the last element); see [ResolveIndex]
 //   - map: an assignable key; see [ResolveKey]
 //   - struct: an exported field name, possibly overridden by a tag;
 //     see [StructTags] and [ResolveField]
@@ -142,6 +145,10 @@ func Lookup(target, key any) (reflect.Value, error) {
 		}
 
 		if index < 0 {
+			index += int64(utf8.RuneCountInString(v.String()))
+		}
+
+		if index < 0 {
 			return reflect.Value{}, ErrOutOfRange
 		}
 
@@ -158,6 +165,10 @@ func Lookup(target, key any) (reflect.Value, error) {
 		index, err := ResolveIndex(key)
 		if err != nil {
 			return reflect.Value{}, err
+		}
+
+		if index < 0 {
+			index += int64(v.Len())
 		}
 
 		if index < 0 || index >= int64(v.Len()) {
@@ -190,7 +201,8 @@ func Lookup(target, key any) (reflect.Value, error) {
 // Target may be a slice, array, map or struct; pointers and interfaces
 // are unwrapped first. Strings are not supported because they are
 // immutable. For slice and array elements to be settable, target must
-// be a pointer. value is converted to the element type when necessary
+// be a pointer; a negative index counts from the end (-1 is the last
+// element). value is converted to the element type when necessary
 // and possible; see [Convert].
 //
 // For maps, a nil map returns an error rather than allocating a new
@@ -211,8 +223,14 @@ func Set(target, key, value any) error {
 			return fmt.Errorf("index: %w", err)
 		}
 
+		raw := idx
+
+		if idx < 0 {
+			idx += int64(v.Len())
+		}
+
 		if idx < 0 || idx >= int64(v.Len()) {
-			return fmt.Errorf("%w: %d not in [0:%d]", ErrOutOfRange, idx, v.Len())
+			return fmt.Errorf("%w: %d not in [0:%d]", ErrOutOfRange, raw, v.Len())
 		}
 
 		return SetTarget(v.Index(int(idx)), val)

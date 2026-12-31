@@ -446,8 +446,7 @@ func queryFail(op queryOperation, err error) (queryResult, error) {
 }
 
 func queryIndexValue(value any, index int64) (any, error) {
-	switch rv := reflection.IndirectValue(value); rv.Kind() {
-	case reflect.String:
+	if rv := reflection.IndirectValue(value); rv.Kind() == reflect.String {
 		runes := []rune(rv.String())
 
 		if index < 0 {
@@ -459,10 +458,6 @@ func queryIndexValue(value any, index int64) (any, error) {
 		}
 
 		return string(runes[index]), nil
-	case reflect.Slice, reflect.Array:
-		if index < 0 {
-			index += int64(rv.Len())
-		}
 	}
 
 	next, err := reflection.Lookup(value, index)
