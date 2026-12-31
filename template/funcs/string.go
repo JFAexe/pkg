@@ -2,6 +2,7 @@ package funcs
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -14,8 +15,9 @@ import (
 )
 
 var (
-	singleQuoteReplacer = strings.NewReplacer(`\"`, `"`, `'`, `\'`)
-	stringCaser         = cases.Title(language.Und)
+	singleQuoteReplacer   = strings.NewReplacer(`\"`, `"`, `'`, `\'`)
+	singleQuoteUnreplacer = strings.NewReplacer(`\'`, `'`, `"`, `\"`)
+	stringCaser           = cases.Title(language.Und)
 )
 
 // StringNamespace returns a function map exposing the [String] namespace
@@ -53,6 +55,32 @@ func (String) Quote(value any) string {
 	return fmt.Sprintf("%q", convert.ToString(value))
 }
 
+// Unquote reverses [String.Quote], parsing a double-quoted Go string
+// literal and returning its contents.
+//
+// The piped value is returned unchanged when it is not a valid
+// double-quoted string literal.
+//
+// Signatures:
+//
+//	( value any ) -> string
+//
+// Examples:
+//
+//	String.Unquote "\"text\"" -> text
+//	String.Unquote "\"say \\\"hi\\\"" -> say "hi"
+func (String) Unquote(value any) string {
+	raw := convert.ToString(value)
+
+	if strings.HasPrefix(raw, `"`) {
+		if out, err := strconv.Unquote(raw); err == nil {
+			return out
+		}
+	}
+
+	return raw
+}
+
 // Squote wraps the piped value in single quotes, escaping embedded
 // single quotes Go-style.
 //
@@ -65,7 +93,37 @@ func (String) Quote(value any) string {
 //	String.Squote "text" -> 'text'
 //	String.Squote "it's" -> 'it\'s'
 func (String) Squote(value any) string {
-	return fmt.Sprint("'", singleQuoteReplacer.Replace(strings.Trim(fmt.Sprintf("%q", convert.ToString(value)), `"`)), "'")
+	quoted := fmt.Sprintf("%q", convert.ToString(value))
+
+	return fmt.Sprint("'", singleQuoteReplacer.Replace(quoted[1:len(quoted)-1]), "'")
+}
+
+// Unsquote reverses [String.Squote], parsing a single-quoted string and
+// decoding its Go-style escapes.
+//
+// The piped value is returned unchanged when it is not wrapped in single
+// quotes or cannot be decoded.
+//
+// Signatures:
+//
+//	( value any ) -> string
+//
+// Examples:
+//
+//	String.Unsquote "'text'" -> text
+//	String.Unsquote "'it\\'s'" -> it's
+func (String) Unsquote(value any) string {
+	raw := convert.ToString(value)
+
+	if len(raw) < 2 || raw[0] != '\'' || raw[len(raw)-1] != '\'' {
+		return raw
+	}
+
+	if out, err := strconv.Unquote(`"` + singleQuoteUnreplacer.Replace(raw[1:len(raw)-1]) + `"`); err == nil {
+		return out
+	}
+
+	return raw
 }
 
 // Bquote wraps the piped value in backticks.
@@ -79,6 +137,28 @@ func (String) Squote(value any) string {
 //	String.Bquote "text" -> `text`
 func (String) Bquote(value any) string {
 	return fmt.Sprintf("`%s`", convert.ToString(value))
+}
+
+// Unbquote reverses [String.Bquote], removing the outer backticks
+// without interpreting the contents.
+//
+// The piped value is returned unchanged when it is not wrapped in backticks.
+//
+// Signatures:
+//
+//	( value any ) -> string
+//
+// Examples:
+//
+//	String.Unbquote "`text`" -> text
+func (String) Unbquote(value any) string {
+	raw := convert.ToString(value)
+
+	if len(raw) < 2 || raw[0] != '`' || raw[len(raw)-1] != '`' {
+		return raw
+	}
+
+	return raw[1 : len(raw)-1]
 }
 
 // EqualFold reports whether the piped value and other are equal under
@@ -503,8 +583,8 @@ func (String) SplitAfterN(separator, count, value any) []string {
 
 // Join joins the values with separator into a single string.
 //
-// A list argument is converted to its string representation and is not
-// expanded into separate values.
+// Lists are flattened one level deep, so both separate arguments and
+// lists of elements are accepted.
 //
 // Signatures:
 //
@@ -514,8 +594,10 @@ func (String) SplitAfterN(separator, count, value any) []string {
 //
 //	String.Join "-" "a" "b" "c" -> a-b-c
 //	String.Join "" "a" "b" "c" -> abc
+//	String.Join "-" "a" ( List "b" "c" ) -> a-b-c
+//	List "b" "c" | String.Join "-" "a" -> a-b-c
 func (String) Join(separator any, values ...any) string {
-	return strings.Join(convert.ToStringSlice(values), convert.ToString(separator))
+	return strings.Join(convert.ToStringSlice(listFlatten(values)), convert.ToString(separator))
 }
 
 // Fields splits the piped value around each run of whitespace
