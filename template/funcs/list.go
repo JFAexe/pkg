@@ -133,44 +133,44 @@ func (List) Range(args ...any) []int {
 	return out
 }
 
-// First returns the first element of the piped list, or nil when
-// the list is empty.
+// First returns the first element of the piped list.
+//
+// Returns an error when the list has no first element.
 //
 // Signatures:
 //
-//	( items ...any ) -> any?
+//	( items ...any ) -> any
 //
 // Examples:
 //
 //	List.First ( List 1 2 3 ) -> 1
 //	List "a" "b" | List.First -> a
-func (List) First(items ...any) any {
-	rv, ok := reflection.SliceValue(listArgSlice(items))
-	if !ok || rv.Len() == 0 {
-		return nil
+func (List) First(items ...any) (any, error) {
+	if items = listArgSlice(items); len(items) > 0 {
+		return items[0], nil
 	}
 
-	return rv.Index(0).Interface()
+	return nil, fmt.Errorf("%w: list has too few elements: need at least 1, got 0", ErrValueRequired)
 }
 
-// Last returns the last element of the piped list, or nil when
-// the list is empty.
+// Last returns the last element of the piped list.
+//
+// Returns an error when the list is empty.
 //
 // Signatures:
 //
-//	( items ...any ) -> any?
+//	( items ...any ) -> any
 //
 // Examples:
 //
 //	List.Last ( List 1 2 3 ) -> 3
 //	List "a" "b" | List.Last -> b
-func (List) Last(items ...any) any {
-	rv, ok := reflection.SliceValue(listArgSlice(items))
-	if !ok || rv.Len() == 0 {
-		return nil
+func (List) Last(items ...any) (any, error) {
+	if items = listArgSlice(items); len(items) > 0 {
+		return items[len(items)-1], nil
 	}
 
-	return rv.Index(rv.Len() - 1).Interface()
+	return nil, fmt.Errorf("%w: list has too few elements: need at least 1, got 0", ErrValueRequired)
 }
 
 // Init returns a copy of the piped list without its last element.
@@ -451,8 +451,8 @@ func (List) Compact(items ...any) []any {
 	return slices.CompactFunc(listArgSlice(items), reflection.Equal)
 }
 
-// Reverse reverses the elements of the piped list in place
-// and returns it.
+// Reverse returns a new list with the elements of the piped list
+// in reverse order.
 //
 // Signatures:
 //
