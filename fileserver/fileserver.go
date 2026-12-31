@@ -608,7 +608,7 @@ func (s *FileServer) formatTime(t time.Time) string {
 		return "-"
 	}
 
-	return t.UTC().Format(s.timeFormat)
+	return t.Local().Format(s.timeFormat)
 }
 
 func breadcrumbs(base, root, target string) []crumb {
