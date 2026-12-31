@@ -12,17 +12,21 @@ import (
 var _ NamespaceInit[Dotenv] = DotenvInit
 
 // DotenvNamespace returns a function map exposing the [Dotenv] namespace
-// as "dotenv".
+// as "dotenv" bound to the given scope.
 func DotenvNamespace(scope env.Scope) template.FuncMap {
 	return template.FuncMap{
-		"dotenv": NamespaceVariadic(DotenvInit),
+		"dotenv": NamespaceVariadic(DotenvInit, Dotenv{
+			Scope: scope,
+		}),
 	}
 }
 
 // DotenvFunctions returns a function map binding every [Dotenv] method
 // under the "dotenv" prefix.
 func DotenvFunctions(scope env.Scope) template.FuncMap {
-	return NamespaceFunctions[Dotenv]("dotenv")
+	return NamespaceFunctions("dotenv", Dotenv{
+		Scope: scope,
+	})
 }
 
 // DotenvInit implements the "dotenv" namespace dispatch: it encodes
@@ -32,6 +36,9 @@ func DotenvInit(ns Dotenv, args []any) (any, error) {
 }
 
 // Dotenv provides functions for encoding and decoding .env data.
+//
+// Variable references in expanded operations are resolved against the scope
+// supplied to [DotenvNamespace] and [DotenvFunctions].
 //
 // Calling the namespace with an argument encodes it into a .env string,
 // the same as [Dotenv.Encode]. Without arguments it returns the namespace
@@ -45,7 +52,9 @@ func DotenvInit(ns Dotenv, args []any) (any, error) {
 //
 //	Dotenv ( Map "KEY" "value" ) -> "KEY=\"value\"\n"
 //	Map "KEY" "value" | Dotenv -> "KEY=\"value\"\n"
-type Dotenv struct{}
+type Dotenv struct {
+	Scope env.Scope
+}
 
 // Encode encodes the piped map into a .env string.
 //
@@ -70,11 +79,11 @@ func (Dotenv) Encode(value any) (string, error) {
 }
 
 // EncodeExpanded encodes the piped map into a .env string, expanding
-// variable references in values against the process environment.
+// variable references in values against the bound scope.
 //
 // Unlike [Dotenv.Encode], references within values are resolved recursively
-// using the process environment as the source. The output ends with a
-// newline.
+// using the underlying source of the bound scope, like [Env.Expand]. The
+// output ends with a newline.
 //
 // Signatures:
 //
@@ -83,8 +92,8 @@ func (Dotenv) Encode(value any) (string, error) {
 // Examples:
 //
 //	Map "KEY" "${DOCS_MISSING:-fallback}/path" | Dotenv.EncodeExpanded -> "KEY=\"fallback/path\"\n"
-func (Dotenv) EncodeExpanded(value any) (string, error) {
-	out, err := dotenv.Marshal(convert.ToMap(value, convert.ToString, convert.ToString), dotenv.WithEncoderExpand(true), dotenv.WithEncoderSource(env.Process.Source))
+func (ns Dotenv) EncodeExpanded(value any) (string, error) {
+	out, err := dotenv.Marshal(convert.ToMap(value, convert.ToString, convert.ToString), dotenv.WithEncoderExpand(true), dotenv.WithEncoderSource(ns.Scope.Source))
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal .env: %w", err)
 	}
@@ -118,10 +127,11 @@ func (Dotenv) Decode(value any) (env.Map, error) {
 }
 
 // DecodeExpanded decodes the piped .env string into a map, expanding variable
-// references in values against the process environment.
+// references in values against the bound scope.
 //
 // Unlike [Dotenv.Decode], references within values are resolved recursively
-// using the process environment as the source.
+// using the underlying source of the bound scope as the fallback, while
+// values defined in the same data are still available.
 //
 // Signatures:
 //
@@ -131,10 +141,10 @@ func (Dotenv) Decode(value any) (env.Map, error) {
 //
 //	Dotenv.DecodeExpanded "KEY=${DOCS_MISSING:-fallback}/path" -> map[KEY:fallback/path]
 //	Dotenv.DecodeExpanded "KEY=${MISSING:-fallback}" -> map[KEY:fallback]
-func (Dotenv) DecodeExpanded(value any) (env.Map, error) {
+func (ns Dotenv) DecodeExpanded(value any) (env.Map, error) {
 	var out env.Map
 
-	if err := dotenv.Unmarshal(convert.ToByteSlice(value), &out, dotenv.WithDecoderExpand(true), dotenv.WithDecoderSource(env.Process.Source)); err != nil {
+	if err := dotenv.Unmarshal(convert.ToByteSlice(value), &out, dotenv.WithDecoderExpand(true), dotenv.WithDecoderSource(ns.Scope.Source)); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal .env: %w", err)
 	}
 

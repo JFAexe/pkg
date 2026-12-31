@@ -60,7 +60,6 @@ func EnvInit(ns Env, args []any) (any, error) {
 //	"DOCS_VAR" | Env -> hello
 //	Env "MISSING_VAR" -> ""
 type Env struct {
-	// Scope is the environment source used by the namespace.
 	Scope env.Scope
 }
 
