@@ -70,12 +70,12 @@ func (Map) New(args ...any) (map[any]any, error) {
 		)
 
 		for _, item := range nested {
-			if pair, ok := item.([]any); ok {
-				if len(pair) >= 2 {
+			if reflection.IsSlice(item) {
+				if pair := convert.ToAnySlice(item); len(pair) == 2 {
 					flat = append(flat, pair[0], pair[1])
-				}
 
-				continue
+					continue
+				}
 			}
 
 			flat = append(flat, item)
